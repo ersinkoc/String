@@ -12,7 +12,7 @@ import { isNumeric } from '../../src/core/validation';
 import { jaroDistance, cosineDistance, metaphone } from '../../src/utils/algorithms';
 import { decodeHtml } from '../../src/core/encoding';
 import { stripHtml } from '../../src/core/cleaning';
-import { repeat, truncate } from '../../src/core/manipulation';
+import { repeat } from '../../src/core/manipulation';
 import { toTitleCase, toSentenceCase } from '../../src/core/case';
 
 describe('New Bug Fixes - CRITICAL Severity', () => {

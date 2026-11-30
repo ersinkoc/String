@@ -1,5 +1,7 @@
 import type { SimilarityAlgorithm, SoundsLikeAlgorithm, HashAlgorithm, RandomOptions, MaskOptions, Pattern, TableOptions, BoxOptions, ProgressOptions } from '../types';
 import { levenshteinDistance, jaroDistance, cosineDistance, soundex, metaphone } from '../utils/algorithms';
+import { md5, sha1, sha256 } from '../utils/hash';
+import { getStringWidth } from '../utils/unicode';
 
 // String Similarity & Matching
 export function similarity(str1: string, str2: string, algorithm: SimilarityAlgorithm = 'levenshtein'): number {
@@ -85,7 +87,9 @@ export function isRepeating(str: string): boolean {
 }
 
 export function extractEmails(str: string): string[] {
-  const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
+  // Lengths are capped at the RFC 5321 limits (local part 64, domain 253, label 63). The
+  // unbounded version backtracked quadratically on inputs such as 'a@' + 'a.'.repeat(25000).
+  const emailRegex = /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,63}\b/g;
   return str.match(emailRegex) || [];
 }
 
@@ -121,9 +125,11 @@ export function random(length: number, options: RandomOptions = {}): string {
   } = options;
 
   if (customCharset) {
+    // Pick whole code points so astral characters (emoji) are never split into lone surrogates.
+    const chars = Array.from(customCharset);
     let result = '';
     for (let i = 0; i < length; i++) {
-      result += customCharset[secure ? getSecureRandomInt(customCharset.length) : Math.floor(Math.random() * customCharset.length)];
+      result += chars[secure ? getSecureRandomInt(chars.length) : Math.floor(Math.random() * chars.length)];
     }
     return result;
   }
@@ -149,19 +155,23 @@ export function random(length: number, options: RandomOptions = {}): string {
 
 // Helper function for cryptographically secure random integers
 function getSecureRandomInt(max: number): number {
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-    // BUG #2 FIX: Eliminate modulo bias using rejection sampling
-    const range = Math.floor(0x100000000 / max) * max;
-    let value;
-    do {
-      const array = new Uint32Array(1);
-      crypto.getRandomValues(array);
-      value = array[0]!;
-    } while (value >= range);
-    return value % max;
+  const webCrypto = (globalThis as { crypto?: { getRandomValues?: (array: Uint32Array) => Uint32Array } }).crypto;
+  if (!webCrypto || typeof webCrypto.getRandomValues !== 'function') {
+    // Never fall back to Math.random() when the caller asked for secure output.
+    throw new Error(
+      'random(): `secure: true` needs globalThis.crypto.getRandomValues (Node.js 19+, Node.js 18 with ' +
+      '--experimental-global-webcrypto, or any modern browser)'
+    );
   }
-  // Fallback to Math.random() if crypto not available
-  return Math.floor(Math.random() * max);
+  // BUG #2 FIX: Eliminate modulo bias using rejection sampling
+  const range = Math.floor(0x100000000 / max) * max;
+  const array = new Uint32Array(1);
+  let value;
+  do {
+    webCrypto.getRandomValues(array);
+    value = array[0]!;
+  } while (value >= range);
+  return value % max;
 }
 
 export function generatePronounceable(length: number): string {
@@ -216,14 +226,24 @@ export function mask(str: string, options: MaskOptions = {}): string {
     unmaskedEnd = 0
   } = options;
 
-  if (unmaskedStart + unmaskedEnd >= str.length) {
+  // Negative counts used to reveal most of the string ('abcdef' with unmaskedStart -2 → 'abcd********').
+  if (!(unmaskedStart >= 0) || !(unmaskedEnd >= 0)) {
+    throw new RangeError('unmaskedStart and unmaskedEnd must be non-negative numbers');
+  }
+
+  // Count code points so an emoji is masked or kept whole, never split into lone surrogates.
+  const chars = Array.from(str);
+  const keepStart = Math.floor(unmaskedStart);
+  const keepEnd = Math.floor(unmaskedEnd);
+
+  if (keepStart + keepEnd >= chars.length) {
     return str;
   }
 
-  const start = str.slice(0, unmaskedStart);
+  const start = chars.slice(0, keepStart).join('');
   // BUG #1 FIX: Handle unmaskedEnd = 0 correctly
-  const end = unmaskedEnd > 0 ? str.slice(-unmaskedEnd) : '';
-  const middle = maskChar.repeat(str.length - unmaskedStart - unmaskedEnd);
+  const end = keepEnd > 0 ? chars.slice(-keepEnd).join('') : '';
+  const middle = maskChar.repeat(chars.length - keepStart - keepEnd);
 
   return start + middle + end;
 }
@@ -249,36 +269,21 @@ export function maskCreditCard(cc: string): string {
 }
 
 /**
- * Generates a simple checksum hash (NOT cryptographically secure).
+ * Hex digest of the UTF-8 bytes of `str` using a real MD5, SHA-1 or SHA-256
+ * implementation (same output as Node's `crypto.createHash(algorithm)`).
  *
- * WARNING: These are NOT real cryptographic hash functions!
- * Do NOT use for security-sensitive operations like:
- * - Password hashing
- * - Data integrity verification
- * - Digital signatures
- * - Security tokens
- *
- * For cryptographic hashing, use a proper crypto library like:
- * - Node.js: crypto.createHash()
- * - Browser: SubtleCrypto (Web Crypto API)
- * - Universal: hash.js, crypto-js, or similar
- *
- * These simple hashes are suitable only for:
- * - Non-security checksums
- * - Basic data fingerprinting
- * - Cache keys
- * - Simple deduplication
+ * MD5 and SHA-1 are broken for collision resistance, and none of these algorithms is
+ * suitable for storing passwords (use bcrypt, scrypt or Argon2). Use them for
+ * checksums, cache keys, ETags and interoperability.
  */
 export function hash(str: string, algorithm: HashAlgorithm): string {
-  console.warn(`WARNING: hash() uses simple checksums, NOT cryptographic hashes. Do not use for security purposes.`);
-
   switch (algorithm) {
     case 'md5':
-      return simpleChecksum(str, 'md5');
+      return md5(str);
     case 'sha1':
-      return simpleChecksum(str, 'sha1');
+      return sha1(str);
     case 'sha256':
-      return simpleChecksum(str, 'sha256');
+      return sha256(str);
     default:
       throw new Error(`Unknown hash algorithm: ${algorithm}`);
   }
@@ -299,11 +304,12 @@ export function toTable(data: string[][], options: TableOptions = {}): string {
   const maxCols = data.reduce((max, row) => Math.max(max, row.length), 0);
   const colWidths = new Array(maxCols).fill(0);
 
-  // Calculate column widths - convert all cells to strings
+  // Calculate column widths - convert all cells to strings. Widths are terminal columns,
+  // so CJK text and combining marks line up.
   data.forEach(row => {
     row.forEach((cell, col) => {
       const cellStr = String(cell);
-      colWidths[col] = Math.max(colWidths[col] || 0, cellStr.length);
+      colWidths[col] = Math.max(colWidths[col] || 0, getStringWidth(cellStr));
     });
   });
 
@@ -315,22 +321,22 @@ export function toTable(data: string[][], options: TableOptions = {}): string {
   }
 
   data.forEach((row, rowIndex) => {
-    const cells = row.map((cell, col) => {
-      const cellStr = String(cell);
-      const width = colWidths[col] || 0;
-      let aligned = cellStr;
+    // Short rows are filled with empty cells so every line has the same columns.
+    const cells = colWidths.map((width: number, col) => {
+      const cellStr = col < row.length ? String(row[col]) : '';
+      const spaces = width - getStringWidth(cellStr);
+      let aligned: string;
 
       if (align === 'center') {
-        const spaces = width - cellStr.length;
         const left = Math.floor(spaces / 2);
         const right = spaces - left;
         aligned = ' '.repeat(left) + cellStr + ' '.repeat(right);
       } else if (align === 'right') {
-        aligned = cellStr.padStart(width);
+        aligned = ' '.repeat(spaces) + cellStr;
       } else {
-        aligned = cellStr.padEnd(width);
+        aligned = cellStr + ' '.repeat(spaces);
       }
-      
+
       return ' '.repeat(padding) + aligned + ' '.repeat(padding);
     });
     
@@ -368,7 +374,8 @@ export function boxify(str: string, options: BoxOptions = {}): string {
 
   const chars = styles[style];
   const lines = str.split('\n');
-  const maxWidth = Math.max(...lines.map(line => line.length));
+  // Terminal column widths (CJK = 2), computed without spreading a possibly huge array.
+  const maxWidth = lines.reduce((max, line) => Math.max(max, getStringWidth(line)), 0);
   const innerWidth = maxWidth + padding * 2;
 
   const result: string[] = [];
@@ -385,8 +392,9 @@ export function boxify(str: string, options: BoxOptions = {}): string {
   // Title
   if (title) {
     // BUG #43 FIX: Handle title longer than innerWidth
-    const titlePadding = Math.max(0, Math.floor((innerWidth - title.length) / 2));
-    const rightPadding = Math.max(0, innerWidth - titlePadding - title.length);
+    const titleWidth = getStringWidth(title);
+    const titlePadding = Math.max(0, Math.floor((innerWidth - titleWidth) / 2));
+    const rightPadding = Math.max(0, innerWidth - titlePadding - titleWidth);
     const titleLine = chars.v + ' '.repeat(titlePadding) + title + ' '.repeat(rightPadding) + chars.v;
     result.push(' '.repeat(margin) + titleLine);
 
@@ -396,7 +404,7 @@ export function boxify(str: string, options: BoxOptions = {}): string {
   
   // Content lines
   lines.forEach(line => {
-    const paddedLine = ' '.repeat(padding) + line.padEnd(maxWidth) + ' '.repeat(padding);
+    const paddedLine = ' '.repeat(padding) + line + ' '.repeat(maxWidth - getStringWidth(line)) + ' '.repeat(padding);
     result.push(' '.repeat(margin) + chars.v + paddedLine + chars.v);
   });
   
@@ -428,7 +436,8 @@ export function progressBar(value: number, options: ProgressOptions = {}): strin
     throw new Error('Width exceeds maximum allowed (10000)');
   }
 
-  const percentage = Math.max(0, Math.min(100, value));
+  // NaN (e.g. 0 / 0) is shown as 0% instead of 'NaN%'.
+  const percentage = Number.isNaN(value) ? 0 : Math.max(0, Math.min(100, value));
   const completed = Math.round((percentage / 100) * width);
   const remaining = width - completed;
   
@@ -439,36 +448,4 @@ export function progressBar(value: number, options: ProgressOptions = {}): strin
   }
   
   return bar;
-}
-
-/**
- * Simple checksum implementations (NOT cryptographically secure).
- * These use a basic hash algorithm for non-security purposes only.
- */
-function simpleChecksum(str: string, type: 'md5' | 'sha1' | 'sha256'): string {
-  let hash = 0;
-
-  if (str.length === 0) {
-    hash = 0;
-  } else {
-    for (let i = 0; i < str.length; i++) {
-      const char = str.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32-bit integer
-    }
-  }
-
-  const absHash = Math.abs(hash).toString(16);
-
-  // Different output lengths to mimic the algorithm names (but still not cryptographic!)
-  switch (type) {
-    case 'md5':
-      return absHash;
-    case 'sha1':
-      return absHash.padStart(8, '0');
-    case 'sha256':
-      return absHash.padStart(16, '0');
-    default:
-      return absHash;
-  }
 }

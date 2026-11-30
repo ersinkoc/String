@@ -1,31 +1,32 @@
 export function levenshteinDistance(str1: string, str2: string): number {
-  const matrix: number[][] = [];
+  // Keep the shorter string in the inner loop: memory is O(min(n, m)) instead of a full
+  // n×m matrix (two 20 000-character strings used to allocate 400 million cells).
+  if (str1.length < str2.length) [str1, str2] = [str2, str1];
   const len1 = str1.length;
   const len2 = str2.length;
 
   if (len1 === 0) return len2;
   if (len2 === 0) return len1;
 
-  for (let i = 0; i <= len1; i++) {
-    matrix[i] = [i];
-  }
-
-  for (let j = 0; j <= len2; j++) {
-    matrix[0]![j] = j;
-  }
+  let previous = new Uint32Array(len2 + 1);
+  let current = new Uint32Array(len2 + 1);
+  for (let j = 0; j <= len2; j++) previous[j] = j;
 
   for (let i = 1; i <= len1; i++) {
+    current[0] = i;
+    const code = str1.charCodeAt(i - 1);
     for (let j = 1; j <= len2; j++) {
-      const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
-      matrix[i]![j] = Math.min(
-        matrix[i - 1]![j]! + 1,
-        matrix[i]![j - 1]! + 1,
-        matrix[i - 1]![j - 1]! + cost
+      const cost = code === str2.charCodeAt(j - 1) ? 0 : 1;
+      current[j] = Math.min(
+        previous[j]! + 1,
+        current[j - 1]! + 1,
+        previous[j - 1]! + cost
       );
     }
+    [previous, current] = [current, previous];
   }
 
-  return matrix[len1]![len2]!;
+  return previous[len2]!;
 }
 
 export function jaroDistance(str1: string, str2: string): number {
@@ -95,10 +96,15 @@ function getCharacterBigrams(str: string): Set<string> {
   return bigrams;
 }
 
+/**
+ * American Soundex: first letter plus three digits. Letters with the same code that
+ * are adjacent, or separated only by H or W, are coded once (including the first
+ * letter); vowels (and Y) separate them. Accents are removed and non-letters ignored.
+ */
 export function soundex(str: string): string {
-  const word = str.toUpperCase();
+  const word = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
   const firstLetter = word[0] || '';
-  
+
   const mapping: Record<string, string> = {
     'B': '1', 'F': '1', 'P': '1', 'V': '1',
     'C': '2', 'G': '2', 'J': '2', 'K': '2', 'Q': '2', 'S': '2', 'X': '2', 'Z': '2',
@@ -109,12 +115,17 @@ export function soundex(str: string): string {
   };
 
   let code = firstLetter;
+  let previous = mapping[firstLetter] || '';
   for (let i = 1; i < word.length && code.length < 4; i++) {
     const char = word[i]!;
-    const digit = mapping[char];
-    
-    if (digit && digit !== (code[code.length - 1] || '')) {
+    const digit = mapping[char] || '';
+
+    if (digit && digit !== previous) {
       code += digit;
+    }
+    // H and W do not separate letters with the same code; vowels do.
+    if (char !== 'H' && char !== 'W') {
+      previous = digit;
     }
   }
 
@@ -288,7 +299,7 @@ export function boyerMooreSearch(text: string, pattern: string): number[] {
       indices.push(skip);
       skip += patternLength;
     } else {
-      const badCharShift = badCharTable.get(text[skip + j]!) ?? patternLength;
+      const badCharShift = badCharTable.get(text[skip + j]!) ?? -1;
       skip += Math.max(1, j - badCharShift);
     }
   }

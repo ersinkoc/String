@@ -1,23 +1,19 @@
+const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
 export function encodeBase64(str: string): string {
   if (typeof Buffer !== 'undefined') {
     return Buffer.from(str, 'utf8').toString('base64');
   }
 
+  // Browsers and other runtimes without Buffer: encode UTF-8 bytes explicitly.
+  const bytes = new TextEncoder().encode(str);
   if (typeof btoa !== 'undefined') {
-    // Convert string to UTF-8 bytes without using deprecated escape/unescape
-    try {
-      // Modern approach using TextEncoder-like conversion
-      const utf8Bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, hex) => {
-        return String.fromCharCode(parseInt(hex, 16));
-      });
-      return btoa(utf8Bytes);
-    } catch {
-      // Fallback to pure implementation
-      return base64Encode(str);
-    }
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!);
+    return btoa(binary);
   }
 
-  return base64Encode(str);
+  return base64EncodeBytes(bytes);
 }
 
 export function decodeBase64(str: string): string {
@@ -25,22 +21,18 @@ export function decodeBase64(str: string): string {
     return Buffer.from(str, 'base64').toString('utf8');
   }
 
+  // Browsers and other runtimes without Buffer: decode to bytes, then UTF-8 decode.
+  // (The previous percent-encoding round trip turned a decoded "%41" into "A" and threw on a lone "%".)
+  let bytes: Uint8Array | undefined;
   if (typeof atob !== 'undefined') {
     try {
-      const decoded = atob(str);
-      // Convert from UTF-8 bytes without using deprecated escape/unescape
-      const percentEncoded = Array.from(decoded, c => {
-        const code = c.charCodeAt(0);
-        return code > 127 ? '%' + code.toString(16).toUpperCase().padStart(2, '0') : c;
-      }).join('');
-      return decodeURIComponent(percentEncoded);
+      bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0));
     } catch {
-      // Fallback to pure implementation
-      return base64Decode(str);
+      // atob() rejects input that Buffer would accept (whitespace, missing padding, URL-safe chars)
     }
   }
 
-  return base64Decode(str);
+  return new TextDecoder().decode(bytes ?? base64DecodeBytes(str));
 }
 
 export function encodeHex(str: string): string {
@@ -155,57 +147,42 @@ export function decodeUri(str: string): string {
   }
 }
 
-// Pure JavaScript Base64 implementation
-function base64Encode(str: string): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+// Pure JavaScript Base64 implementation (used when neither Buffer nor btoa/atob exist).
+function base64EncodeBytes(bytes: Uint8Array): string {
   let result = '';
-  let i = 0;
-  
-  const encoder = new TextEncoder();
-  const bytes = encoder.encode(str);
-  
-  while (i < bytes.length) {
-    const a = bytes[i++]!;
-    const b = i < bytes.length ? bytes[i++]! : 0;
-    const c = i < bytes.length ? bytes[i++]! : 0;
-    
+
+  for (let i = 0; i < bytes.length; i += 3) {
+    const remaining = bytes.length - i;
+    const a = bytes[i]!;
+    const b = remaining > 1 ? bytes[i + 1]! : 0;
+    const c = remaining > 2 ? bytes[i + 2]! : 0;
     const bitmap = (a << 16) | (b << 8) | c;
-    
-    result += chars.charAt((bitmap >> 18) & 63);
-    result += chars.charAt((bitmap >> 12) & 63);
-    result += i - 2 < bytes.length ? chars.charAt((bitmap >> 6) & 63) : '=';
-    result += i - 1 < bytes.length ? chars.charAt(bitmap & 63) : '=';
+
+    result += BASE64_CHARS.charAt((bitmap >> 18) & 63);
+    result += BASE64_CHARS.charAt((bitmap >> 12) & 63);
+    result += remaining > 1 ? BASE64_CHARS.charAt((bitmap >> 6) & 63) : '=';
+    result += remaining > 2 ? BASE64_CHARS.charAt(bitmap & 63) : '=';
   }
-  
+
   return result;
 }
 
-function base64Decode(str: string): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  const lookup = new Map<string, number>();
-  
-  for (let i = 0; i < chars.length; i++) {
-    lookup.set(chars[i]!, i);
-  }
-  
-  str = str.replace(/[^A-Za-z0-9+/]/g, '');
-  
+/** Lenient like Buffer: accepts URL-safe characters and ignores anything else, including padding. */
+function base64DecodeBytes(str: string): Uint8Array {
+  const clean = str.replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, '');
   const bytes: number[] = [];
-  let i = 0;
-  
-  while (i < str.length) {
-    const encoded1 = lookup.get(str[i++]!) ?? 0;
-    const encoded2 = lookup.get(str[i++]!) ?? 0;
-    const encoded3 = lookup.get(str[i++]!) ?? 0;
-    const encoded4 = lookup.get(str[i++]!) ?? 0;
-    
-    const bitmap = (encoded1 << 18) | (encoded2 << 12) | (encoded3 << 6) | encoded4;
-    
+
+  for (let i = 0; i + 1 < clean.length; i += 4) {
+    const group = clean.slice(i, i + 4);
+    let bitmap = 0;
+    for (let j = 0; j < 4; j++) {
+      bitmap = (bitmap << 6) | (j < group.length ? BASE64_CHARS.indexOf(group[j]!) : 0);
+    }
+
     bytes.push((bitmap >> 16) & 255);
-    if ((str[i - 2] || '') !== '=') bytes.push((bitmap >> 8) & 255);
-    if ((str[i - 1] || '') !== '=') bytes.push(bitmap & 255);
+    if (group.length > 2) bytes.push((bitmap >> 8) & 255);
+    if (group.length > 3) bytes.push(bitmap & 255);
   }
-  
-  const decoder = new TextDecoder();
-  return decoder.decode(new Uint8Array(bytes));
+
+  return new Uint8Array(bytes);
 }

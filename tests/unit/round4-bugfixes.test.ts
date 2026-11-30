@@ -187,9 +187,9 @@ describe('Round 4 Bug Fixes - MEDIUM Severity', () => {
 
   describe('BUG-053: progressBar() outputs NaN%', () => {
     test('should handle NaN gracefully', () => {
-      // Will be fixed in advanced.ts
       const result = progressBar(NaN);
-      expect(result).toContain('NaN');
+      expect(result).not.toContain('NaN');
+      expect(result).toBe('░'.repeat(20) + ' 0.0%');
     });
   });
 

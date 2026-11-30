@@ -86,7 +86,9 @@ export const colorPlugin = createPlugin(
         reset: '\x1b[0m'
       };
       
-      return `${colors[color] || ''}${str}${colors['reset']}`;
+      // Own properties only: 'constructor' or 'toString' must not pull in Object.prototype members.
+      const code = Object.prototype.hasOwnProperty.call(colors, color) ? colors[color] : '';
+      return `${code}${str}${colors['reset']}`;
     });
     
     core.extend('stripColors', (str: string) => {

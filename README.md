@@ -7,8 +7,7 @@ A comprehensive, high-performance string utility library with zero dependencies.
 [![npm version](https://badge.fury.io/js/@oxog/string.svg)](https://badge.fury.io/js/@oxog/string)
 [![Downloads](https://img.shields.io/npm/dm/@oxog/string.svg)](https://npmjs.org/package/@oxog/string)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
-[![Test Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](https://github.com/ersinkoc/string)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/ersinkoc/string)
+[![CI](https://github.com/ersinkoc/String/actions/workflows/ci.yml/badge.svg)](https://github.com/ersinkoc/String/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Bundle Size](https://img.shields.io/bundlephobia/minzip/@oxog/string.svg)](https://bundlephobia.com/package/@oxog/string)
 
@@ -17,10 +16,10 @@ A comprehensive, high-performance string utility library with zero dependencies.
 - 🚀 **Zero Dependencies** - Pure JavaScript implementation, no external dependencies
 - 📦 **Three API Styles** - Functional, chainable, and static class interfaces  
 - 🔧 **Plugin Architecture** - Extensible system for custom functionality
-- 🌍 **Full Unicode Support** - Proper handling of emojis, grapheme clusters, and international text
+- 🌍 **Unicode Aware** - Grapheme-aware reverse/truncate/chars, emoji-safe trim/pad/mask, non-ASCII letters kept in case conversion
 - 📝 **Complete TypeScript Support** - Full type definitions and IntelliSense
 - 🔄 **Dual Module Format** - CommonJS and ESM support for all environments
-- ✅ **100% Test Coverage** - 434 comprehensive tests ensuring reliability
+- ✅ **Well Tested** - 650 tests with enforced coverage thresholds (~99.8% lines)
 - 🎯 **Tree-Shakeable** - Import only what you need, optimized bundle size
 - ⚡ **High Performance** - Optimized algorithms including Boyer-Moore string search
 - 🛡️ **Security Features** - Built-in masking, encoding, and sanitization utilities
@@ -86,11 +85,11 @@ Use the unified Str class for consistent API access:
 import { Str } from '@oxog/string';
 
 Str.toCamelCase('hello-world');    // 'helloWorld'
-Str.maskEmail('test@example.com'); // 't***@example.com'
+Str.maskEmail('test@example.com'); // 't**t@example.com'
 Str.random(10);                    // 'aB3xY9mN2p'
-Str.boxify('Hello World!');        // ┌─────────────┐
+Str.boxify('Hello World!');        // ┌──────────────┐
                                    // │ Hello World! │
-                                   // └─────────────┘
+                                   // └──────────────┘
 ```
 
 ## API Reference
@@ -107,6 +106,12 @@ toKebabCase('helloWorld');       // 'hello-world'
 toConstantCase('helloWorld');    // 'HELLO_WORLD'
 toTitleCase('hello world');      // 'Hello World'
 toSentenceCase('HELLO WORLD');   // 'Hello world'
+
+// Words are split on separators, camelCase humps and acronyms; non-ASCII letters are kept
+toCamelCase('XMLHttpRequest');   // 'xmlHttpRequest'
+toSnakeCase('XMLHttpRequest');   // 'xml_http_request'
+toKebabCase('Größe Maß');        // 'größe-maß'
+toTitleCase('İSTANBUL', 'tr');   // 'İstanbul'
 ```
 
 ### Validation
@@ -150,7 +155,7 @@ encodeBase64('hello');                 // 'aGVsbG8='
 decodeBase64('aGVsbG8=');              // 'hello'
 encodeHex('hello');                    // '68656c6c6f'
 decodeHex('68656c6c6f');               // 'hello'
-encodeHtml('<div>Hello</div>');        // '&lt;div&gt;Hello&lt;/div&gt;'
+encodeHtml('<div>Hello</div>');        // '&lt;div&gt;Hello&lt;&#x2F;div&gt;'
 decodeHtml('&lt;div&gt;Hello&lt;/div&gt;'); // '<div>Hello</div>'
 ```
 
@@ -164,13 +169,15 @@ fuzzyMatch('hello', 'helo', 0.7);      // true
 soundsLike('hello', 'helo');           // true (using soundex)
 findPatterns('abcabcabc');             // [{ pattern: 'abc', frequency: 3, ... }]
 extractEmails('Contact test@example.com'); // ['test@example.com']
-random(10);                            // 'aB3xY9mN2p' (random)
+random(10);                            // 'aB3xY9mN2p' (Math.random)
+random(32, { secure: true });          // crypto.getRandomValues; throws if unavailable
+hash('hello', 'sha256');               // '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
 mask('secret', { unmaskedEnd: 2 });    // '****et'
 
 // Visual formatting
 toTable([['Name', 'Age'], ['John', '30']]); // ASCII table
 boxify('Hello World');                 // Boxed text
-progressBar(75);                       // '███████████░░░░░ 75.0%'
+progressBar(75);                       // '███████████████░░░░░ 75.0%'
 ```
 
 ### Plugin System
@@ -231,13 +238,32 @@ random(10, {
 
 ## Unicode Support
 
-All functions properly handle Unicode characters, emojis, and grapheme clusters:
+Grapheme-aware functions (`reverse`, `truncate`, `chars`, `graphemes`, `shuffle`, `wrap`) use
+`Intl.Segmenter` and fall back to code points where it is missing. `trim`, `pad`, `mask` and
+`random({ customCharset })` work on whole code points, so emoji are never split into lone
+surrogates. Lengths passed to `truncate` and `pad` are UTF-16 code units, as in
+`String.prototype`; a cut that would land inside a grapheme moves back to the previous boundary.
 
 ```typescript
 reverse('🚀🌍');           // '🌍🚀'
 chars('👨‍👩‍👧‍👦');            // ['👨‍👩‍👧‍👦'] (single grapheme cluster)
+truncate('😀😀😀😀', 4, { suffix: '…' }); // '😀…'
 slugify('Café niño');      // 'cafe-nino'
+slugify('Straße Øl');      // 'strasse-ol'
 ```
+
+`slugify` produces ASCII slugs: letters from non-Latin scripts (Cyrillic, Greek, CJK, ...)
+are removed rather than transliterated.
+
+## Security Notes
+
+- `random()` uses `Math.random()` unless you pass `secure: true`, which uses
+  `crypto.getRandomValues` and throws instead of silently degrading when Web Crypto is missing.
+  `generatePronounceable`, `generateFromPattern` and `shuffle` always use `Math.random()`.
+- `hash()` computes real MD5 / SHA-1 / SHA-256 digests (since 1.1.0). None of them is a
+  password hash, and MD5/SHA-1 are not collision resistant.
+- `stripHtml()` extracts text; it is not an HTML sanitizer. Use `encodeHtml()` to escape
+  untrusted text for HTML, or a sanitizer such as DOMPurify for markup.
 
 ## TypeScript Support
 
@@ -258,7 +284,7 @@ const chainable: ChainableString = chain('hello');
 
 Works in all modern browsers and Node.js environments:
 
-- Node.js 14+
+- Node.js 18+ (`random({ secure: true })` needs global Web Crypto: Node.js 19+, or Node.js 18 when `globalThis.crypto` is available)
 - Chrome 70+
 - Firefox 65+
 - Safari 12+
@@ -270,7 +296,6 @@ Optimized algorithms and implementations:
 
 - Boyer-Moore string searching
 - Efficient Unicode handling
-- Memoization for expensive operations
 - Tree-shakeable imports
 
 ## 📚 Examples & Documentation
@@ -287,9 +312,6 @@ Explore comprehensive examples and documentation:
 
 ### Additional Documentation
 - 📖 [Complete API Reference](./docs/API.md) - Detailed function documentation
-- 🔄 [Migration Guide](./docs/MIGRATION.md) - Upgrading from other libraries
-- 🎯 [Best Practices](./docs/BEST_PRACTICES.md) - Recommended usage patterns
-- 🐛 [Troubleshooting](./docs/TROUBLESHOOTING.md) - Common issues and solutions
 
 ## License
 

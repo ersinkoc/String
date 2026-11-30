@@ -1,36 +1,58 @@
 import { removeAccents as unicodeRemoveAccents } from '../utils/unicode';
 
+/**
+ * Code points to strip. Each character of `chars` is taken literally (no regex
+ * ranges or escapes) and astral characters such as emoji are kept whole.
+ */
+function charSet(chars: string): Set<string> {
+  return new Set(Array.from(chars));
+}
+
+function trimStartIndex(cps: string[], set: Set<string>): number {
+  let start = 0;
+  while (start < cps.length && set.has(cps[start]!)) start++;
+  return start;
+}
+
+function trimEndIndex(cps: string[], set: Set<string>, start: number): number {
+  let end = cps.length;
+  while (end > start && set.has(cps[end - 1]!)) end--;
+  return end;
+}
+
 export function trim(str: string, chars?: string): string {
   if (!str || typeof str !== 'string') return '';
-  
+
   if (!chars) {
     return str.trim();
   }
-  
-  const pattern = new RegExp(`^[${escapeRegExp(chars)}]+|[${escapeRegExp(chars)}]+$`, 'g');
-  return str.replace(pattern, '');
+
+  const set = charSet(chars);
+  const cps = Array.from(str);
+  const start = trimStartIndex(cps, set);
+  return cps.slice(start, trimEndIndex(cps, set, start)).join('');
 }
 
 export function trimStart(str: string, chars?: string): string {
   if (!str || typeof str !== 'string') return '';
-  
+
   if (!chars) {
     return str.trimStart();
   }
-  
-  const pattern = new RegExp(`^[${escapeRegExp(chars)}]+`, 'g');
-  return str.replace(pattern, '');
+
+  const cps = Array.from(str);
+  return cps.slice(trimStartIndex(cps, charSet(chars))).join('');
 }
 
 export function trimEnd(str: string, chars?: string): string {
   if (!str || typeof str !== 'string') return '';
-  
+
   if (!chars) {
     return str.trimEnd();
   }
-  
-  const pattern = new RegExp(`[${escapeRegExp(chars)}]+$`, 'g');
-  return str.replace(pattern, '');
+
+  const cps = Array.from(str);
+  return cps.slice(0, trimEndIndex(cps, charSet(chars), 0)).join('');
 }
 
 export function removeExtraSpaces(str: string): string {
@@ -68,27 +90,81 @@ export function removeNonPrintable(str: string): string {
  */
 export function stripHtml(str: string): string {
   if (!str || typeof str !== 'string') return '';
-  return str
-    // BUG #10 FIX: Handle script and style tags better (but still not security-grade)
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<script\b[^>]*\/>/gi, '') // Self-closing script tags
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/<style\b[^>]*\/>/gi, '') // Self-closing style tags
-    .replace(/<[^>]*>/g, '')
-    .replace(/&[#\w]+;/g, (entity) => {
-      const htmlEntities: Record<string, string> = {
-        '&amp;': '&',
-        '&lt;': '<',
-        '&gt;': '>',
-        '&quot;': '"',
-        '&apos;': "'",
-        '&nbsp;': ' ',
-        '&copy;': '©',
-        '&reg;': '®',
-        '&trade;': '™'
-      };
-      return htmlEntities[entity] || entity;
-    });
+  // BUG #10 FIX: Handle script and style tags better (but still not security-grade).
+  // The removals below scan the input once; the regex equivalents they replace
+  // (`<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>`, `<[^>]*>`) took quadratic
+  // time on unterminated tags such as '<'.repeat(50000).
+  let result = removeElements(str, 'script');
+  result = removeElements(result, 'style');
+  result = removeTags(result);
+  return result.replace(/&[#\w]+;/g, (entity) => {
+    const htmlEntities: Record<string, string> = {
+      '&amp;': '&',
+      '&lt;': '<',
+      '&gt;': '>',
+      '&quot;': '"',
+      '&apos;': "'",
+      '&nbsp;': ' ',
+      '&copy;': '©',
+      '&reg;': '®',
+      '&trade;': '™'
+    };
+    return Object.prototype.hasOwnProperty.call(htmlEntities, entity) ? htmlEntities[entity]! : entity;
+  });
+}
+
+/**
+ * Removes `<tag ...>...</tag>` blocks (up to the first closing tag) and then
+ * self-closing `<tag .../>` elements, case-insensitively, in linear time.
+ */
+function removeElements(str: string, tag: string): string {
+  const open = new RegExp(`<${tag}\\b`, 'gi');
+  const close = new RegExp(`</${tag}>`, 'gi');
+  let out = '';
+  let pos = 0;
+  let match: RegExpExecArray | null;
+
+  open.lastIndex = 0;
+  while ((match = open.exec(str)) !== null) {
+    close.lastIndex = match.index + match[0].length;
+    const closing = close.exec(str);
+    // No closing tag after this opening tag means none after any later one either.
+    if (!closing) break;
+    out += str.slice(pos, match.index);
+    pos = closing.index + closing[0].length;
+    open.lastIndex = pos;
+  }
+  str = out + str.slice(pos);
+
+  // Self-closing form: `<tag` followed by anything up to the first '>' that is preceded by '/'.
+  out = '';
+  pos = 0;
+  open.lastIndex = 0;
+  while ((match = open.exec(str)) !== null) {
+    const gt = str.indexOf('>', match.index + match[0].length);
+    if (gt === -1) break;
+    if (str[gt - 1] === '/' && gt - 1 >= match.index + match[0].length) {
+      out += str.slice(pos, match.index);
+      pos = gt + 1;
+    }
+    open.lastIndex = Math.max(gt + 1, match.index + 1);
+  }
+  return out + str.slice(pos);
+}
+
+/** Equivalent to `str.replace(/<[^>]*>/g, '')` without the quadratic backtracking. */
+function removeTags(str: string): string {
+  let out = '';
+  let pos = 0;
+  for (;;) {
+    const lt = str.indexOf('<', pos);
+    if (lt === -1) break;
+    const gt = str.indexOf('>', lt + 1);
+    if (gt === -1) break;
+    out += str.slice(pos, lt);
+    pos = gt + 1;
+  }
+  return out + str.slice(pos);
 }
 
 export function stripAnsi(str: string): string {
@@ -100,8 +176,4 @@ export function stripAnsi(str: string): string {
 export function removeAccents(str: string): string {
   if (!str || typeof str !== 'string') return '';
   return unicodeRemoveAccents(str);
-}
-
-function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

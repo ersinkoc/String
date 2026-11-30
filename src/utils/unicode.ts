@@ -1,9 +1,30 @@
-export function getGraphemes(str: string): string[] {
-  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
-    const segmenter = new (Intl as any).Segmenter(undefined, { granularity: 'grapheme' });
-    return Array.from(segmenter.segment(str), (segment: any) => segment.segment);
+interface GraphemeSegmenter {
+  segment(input: string): Iterable<{ segment: string }>;
+}
+
+let graphemeSegmenter: GraphemeSegmenter | null | undefined;
+
+function getSegmenter(): GraphemeSegmenter | null {
+  if (graphemeSegmenter === undefined) {
+    const Segmenter = typeof Intl !== 'undefined'
+      ? (Intl as unknown as { Segmenter?: new (locale?: string, options?: { granularity: string }) => GraphemeSegmenter }).Segmenter
+      : undefined;
+    graphemeSegmenter = Segmenter ? new Segmenter(undefined, { granularity: 'grapheme' }) : null;
   }
-  
+  return graphemeSegmenter;
+}
+
+/**
+ * Splits a string into user-perceived characters (extended grapheme clusters) with
+ * `Intl.Segmenter`. Runtimes without `Intl.Segmenter` fall back to code points, which
+ * keeps surrogate pairs intact but splits combining marks and ZWJ emoji sequences.
+ */
+export function getGraphemes(str: string): string[] {
+  const segmenter = getSegmenter();
+  if (segmenter) {
+    return Array.from(segmenter.segment(str), segment => segment.segment);
+  }
+
   return [...str];
 }
 
@@ -29,15 +50,22 @@ export function removeAccents(str: string): string {
   return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+// An emoji: a pictographic character or a regional-indicator (flag) letter, optionally
+// followed by a variation selector, skin-tone modifier or keycap mark, and any number of
+// ZWJ-joined continuations. Punctuation such as '—', '…' and '€' is not matched.
+const EMOJI_SOURCE =
+  '(?:\\p{Extended_Pictographic}|\\p{Regional_Indicator})(?:\\uFE0F|\\p{Emoji_Modifier}|\\u20E3)*' +
+  '(?:\\u200D(?:\\p{Extended_Pictographic}|\\p{Regional_Indicator})(?:\\uFE0F|\\p{Emoji_Modifier}|\\u20E3)*)*';
+
 export function isEmoji(char: string): boolean {
-  const emojiRegex = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/;
-  return emojiRegex.test(char);
+  return new RegExp(EMOJI_SOURCE, 'u').test(char);
 }
 
 export function stripEmojis(str: string): string {
-  const emojiRegex = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g;
-  return str.replace(emojiRegex, '');
+  return str.replace(new RegExp(EMOJI_SOURCE, 'gu'), '');
 }
+
+const EMOJI_PRESENTATION = new RegExp('^(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}\\uFE0F)', 'u');
 
 export function getStringWidth(str: string): number {
   let width = 0;
@@ -45,8 +73,11 @@ export function getStringWidth(str: string): number {
   
   for (const char of graphemes) {
     const code = char.codePointAt(0) ?? 0;
-    
-    if (code >= 0x1100 && (
+
+    // Emoji shown in emoji presentation (🚀, 👨‍👩‍👧, 🇹🇷, ❤️) occupy two terminal columns.
+    if (EMOJI_PRESENTATION.test(char)) {
+      width += 2;
+    } else if (code >= 0x1100 && (
       code <= 0x115f ||
       code === 0x2329 ||
       code === 0x232a ||

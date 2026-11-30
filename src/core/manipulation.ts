@@ -2,6 +2,18 @@ import type { TruncateOptions, WrapOptions, SlugifyOptions, PadType } from '../t
 import { reverseUnicode, getGraphemes, getStringWidth } from '../utils/unicode';
 import { removeAccents } from '../utils/unicode';
 
+// Latin letters that Unicode does not decompose into base letter + accent, so
+// removeAccents() leaves them alone and the ASCII-only slug would drop them.
+const LATIN_TRANSLITERATIONS: Record<string, string> = {
+  'ß': 'ss', 'ẞ': 'SS', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE', 'ø': 'o', 'Ø': 'O',
+  'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'þ': 'th', 'Þ': 'TH',
+  'ı': 'i', 'ħ': 'h', 'Ħ': 'H', 'ŋ': 'n', 'Ŋ': 'N', 'ĸ': 'k', 'ſ': 's'
+};
+
+function transliterateLatin(str: string): string {
+  return str.replace(/[ßẞæÆœŒøØłŁđĐðÐþÞıħĦŋŊĸſ]/g, char => LATIN_TRANSLITERATIONS[char]!);
+}
+
 export function reverse(str: string): string {
   // BUG #58 FIX: Validate input is a string
   if (!str || typeof str !== 'string') return '';
@@ -41,8 +53,8 @@ export function repeat(str: string, count: number, separator: string = ''): stri
 export function truncate(str: string, length: number, options: TruncateOptions = {}): string {
   const { suffix = '...', preserveWords = false } = options;
 
-  // BUG #54 FIX: Validate length is non-negative
-  if (length < 0) {
+  // BUG #54 FIX: Validate length is non-negative (NaN is rejected too)
+  if (!(length >= 0)) {
     throw new Error('Length must be non-negative');
   }
 
@@ -50,7 +62,7 @@ export function truncate(str: string, length: number, options: TruncateOptions =
 
   // If suffix is longer than the allowed length, truncate the suffix too
   if (suffix.length >= length) {
-    return str.slice(0, length);
+    return sliceGraphemes(str, length);
   }
 
   if (preserveWords) {
@@ -68,7 +80,33 @@ export function truncate(str: string, length: number, options: TruncateOptions =
     return result ? result + suffix : suffix.slice(0, length);
   }
 
-  return str.slice(0, Math.max(0, length - suffix.length)) + suffix;
+  return sliceGraphemes(str, Math.max(0, length - suffix.length)) + suffix;
+}
+
+/**
+ * Longest prefix of `str` that is at most `maxLength` UTF-16 code units long and does not
+ * end inside a grapheme cluster (so surrogate pairs, combining marks and ZWJ emoji
+ * sequences are never cut in half).
+ */
+function sliceGraphemes(str: string, maxLength: number): string {
+  let end = 0;
+  for (const grapheme of getGraphemes(str)) {
+    if (end + grapheme.length > maxLength) break;
+    end += grapheme.length;
+  }
+  return str.slice(0, end);
+}
+
+/** Repeats whole code points of `fillString` up to `length` code units. */
+function buildFill(fillString: string, length: number): string {
+  const units = Array.from(fillString);
+  let fill = '';
+  for (let i = 0; ; i++) {
+    const unit = units[i % units.length]!;
+    if (!(fill.length + unit.length <= length)) break;
+    fill += unit;
+  }
+  return fill;
 }
 
 export function pad(str: string, length: number, fillString: string = ' ', type: PadType = 'end'): string {
@@ -84,22 +122,20 @@ export function pad(str: string, length: number, fillString: string = ' ', type:
 
   if (str.length >= length) return str;
 
+  // Lengths are UTF-16 code units, like String.prototype.padEnd, but the fill never ends
+  // in half a surrogate pair: an astral fill character that does not fit is left out.
   const padLength = length - str.length;
-  const fill = fillString.repeat(Math.ceil(padLength / fillString.length)).slice(0, padLength);
-  
+
   switch (type) {
     case 'start':
-      return fill + str;
-    case 'end':
-      return str + fill;
-    case 'both':
+      return buildFill(fillString, padLength) + str;
+    case 'both': {
       const leftPadLength = Math.floor(padLength / 2);
-      const rightPadLength = padLength - leftPadLength;
-      const leftFill = fillString.repeat(Math.ceil(leftPadLength / fillString.length)).slice(0, leftPadLength);
-      const rightFill = fillString.repeat(Math.ceil(rightPadLength / fillString.length)).slice(0, rightPadLength);
-      return leftFill + str + rightFill;
+      return buildFill(fillString, leftPadLength) + str + buildFill(fillString, padLength - leftPadLength);
+    }
+    case 'end':
     default:
-      return str + fill;
+      return str + buildFill(fillString, padLength);
   }
 }
 
@@ -107,7 +143,7 @@ export function wrap(str: string, width: number, options: WrapOptions = {}): str
   const { indent = '', cut = false } = options;
 
   // Validate width parameter
-  if (width <= 0) {
+  if (typeof width !== 'number' || !(width > 0)) {
     throw new Error('Width must be a positive number');
   }
 
@@ -116,10 +152,18 @@ export function wrap(str: string, width: number, options: WrapOptions = {}): str
     throw new Error('Indent must be shorter than width');
   }
 
-  const words = str.split(/\s+/);
+  // Existing line breaks (paragraphs) are kept; each line is wrapped on its own.
+  return str
+    .split(/\r?\n/)
+    .map(line => (line.trim() ? wrapLine(line, width, indent, cut) : ''))
+    .join('\n');
+}
+
+function wrapLine(str: string, width: number, indent: string, cut: boolean): string {
+  const words = str.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let currentLine = '';
-  
+
   for (const word of words) {
     const potential = currentLine ? `${currentLine} ${word}` : word;
     const potentialWidth = getStringWidth(potential);
@@ -171,7 +215,9 @@ export function slugify(str: string, options: SlugifyOptions = {}): string {
     locale
   } = options;
 
-  let result = removeAccents(str);
+  if (!str || typeof str !== 'string') return '';
+
+  let result = removeAccents(transliterateLatin(str));
 
   if (lowercase) {
     result = locale ? result.toLocaleLowerCase(locale) : result.toLowerCase();
@@ -183,12 +229,13 @@ export function slugify(str: string, options: SlugifyOptions = {}): string {
     result = result.replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, separator);
   }
 
-  // Remove leading and trailing separators
-  result = result.replace(new RegExp(`^\\${separator}+|\\${separator}+$`, 'g'), '');
-
-  // Clean up any consecutive separators that might have been created
-  const escapedSep = separator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  result = result.replace(new RegExp(`${escapedSep}{2,}`, 'g'), separator);
+  if (separator) {
+    // The separator is matched literally, whatever characters it contains.
+    const escapedSep = separator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    result = result
+      .replace(new RegExp(`(?:${escapedSep}){2,}`, 'g'), separator)
+      .replace(new RegExp(`^(?:${escapedSep})+|(?:${escapedSep})+$`, 'g'), '');
+  }
 
   return result;
 }

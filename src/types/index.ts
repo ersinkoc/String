@@ -17,9 +17,13 @@ export interface MaskOptions {
 }
 
 export interface WrapOptions {
+  /** Prefix added to every output line (not counted in `width`). */
   indent?: string;
+  /** @deprecated Has no effect; use `cut` to break words longer than the width. */
   break?: boolean;
+  /** Break words that are longer than the width. */
   cut?: boolean;
+  /** @deprecated Has no effect; pass the width as the second argument of `wrap()`. */
   width?: number;
 }
 
@@ -88,6 +92,8 @@ export interface IStringPlugin {
 export interface StringCore {
   use(plugin: IStringPlugin): void;
   extend(name: string, fn: Function): void;
+  /** Looks up an extension registered by this or another plugin. */
+  getExtension(name: string): Function | undefined;
 }
 
 export interface ChainableString {

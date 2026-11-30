@@ -42,6 +42,20 @@ const result = Str.toCamelCase('hello-world');
 
 ## Case Transformations
 
+`toCamelCase`, `toPascalCase`, `toSnakeCase`, `toKebabCase` and `toConstantCase` split the
+input into words first: any run of characters that are not letters, digits or combining
+marks is a separator; a lowercase letter or digit followed by an uppercase letter starts a
+new word; and an acronym followed by a capitalised word is split before its last capital.
+Non-ASCII letters are kept.
+
+```typescript
+toCamelCase('XMLHttpRequest')     // 'xmlHttpRequest'
+toSnakeCase('XMLHttpRequest')     // 'xml_http_request'
+toCamelCase('HELLO_WORLD')        // 'helloWorld'
+toKebabCase('Größe Maß')          // 'größe-maß'
+toSnakeCase('version2Update')     // 'version2_update'
+```
+
 ### toCamelCase(str: string): string
 
 Converts string to camelCase.
@@ -100,6 +114,7 @@ Converts string to Title Case.
 toTitleCase('hello world')        // 'Hello World'
 toTitleCase('the lord of the rings') // 'The Lord of the Rings'
 toTitleCase('café', 'fr')         // 'Café'
+toTitleCase('İSTANBUL ILIK', 'tr') // 'İstanbul Ilık' (lower- and upper-cases with the locale)
 ```
 
 ### toSentenceCase(str: string): string
@@ -410,7 +425,9 @@ repeat('a', 5, ' ')               // 'a a a a a'
 
 ### truncate(str: string, length: number, options?: TruncateOptions): string
 
-Truncates string to specified length.
+Truncates string to specified length (UTF-16 code units, suffix included). The cut never
+splits a grapheme cluster: emoji, ZWJ sequences and combining marks stay whole, so the
+result may be shorter than `length`.
 
 ```typescript
 truncate('hello world', 8)        // 'hello...'
@@ -428,7 +445,8 @@ interface TruncateOptions {
 
 ### pad(str: string, length: number, fillString?: string, type?: PadType): string
 
-Pads string to specified length.
+Pads string to specified length (UTF-16 code units, like `String.prototype.padEnd`). Astral
+fill characters are never split, so the result may be one unit short.
 
 ```typescript
 pad('hello', 8)                   // 'hello   '
@@ -440,7 +458,8 @@ pad('hello', 9, '-', 'both')      // '--hello--'
 
 ### wrap(str: string, width: number, options?: WrapOptions): string
 
-Wraps text at specified width.
+Wraps text at specified width (terminal columns; `indent` is added on top). Existing line
+breaks are kept and each line is wrapped separately.
 
 ```typescript
 wrap('hello world example', 10)   // 'hello\nworld\nexample'
@@ -459,7 +478,10 @@ interface WrapOptions {
 
 ### slugify(str: string, options?: SlugifyOptions): string
 
-Creates URL-friendly slugs.
+Creates URL-friendly ASCII slugs. Accents are removed and Latin letters without a
+decomposition are transliterated (`ß` → `ss`, `ø` → `o`, `ł` → `l`, `æ` → `ae`, ...).
+Characters from other scripts (Cyrillic, Greek, CJK, ...) are removed, so a title written
+only in those scripts produces an empty slug. The separator is matched literally.
 
 ```typescript
 slugify('Hello World!')           // 'hello-world'
@@ -521,7 +543,7 @@ decodeHex('f09f9a80')             // '🚀'
 Encodes HTML special characters.
 
 ```typescript
-encodeHtml('<div>Hello & World</div>') // '&lt;div&gt;Hello &amp; World&lt;/div&gt;'
+encodeHtml('<div>Hello & World</div>') // '&lt;div&gt;Hello &amp; World&lt;&#x2F;div&gt;'
 encodeHtml('"quoted"')                 // '&quot;quoted&quot;'
 ```
 
@@ -563,12 +585,12 @@ Calculates string similarity (0-1).
 ```typescript
 similarity('hello', 'hello')      // 1.0
 similarity('hello', 'helo')       // 0.8
-similarity('hello', 'world')      // 0.0
+similarity('hello', 'world')      // 0.2 (approximately)
 
 // Different algorithms
 similarity('hello', 'helo', 'levenshtein') // 0.8
-similarity('hello', 'helo', 'jaro')        // 0.933
-similarity('hello', 'helo', 'cosine')      // 0.8
+similarity('hello', 'helo', 'jaro')        // 0.9333 (approximately)
+similarity('hello', 'helo', 'cosine')      // 0.866 (approximately)
 ```
 
 #### fuzzyMatch(str: string, pattern: string, threshold?: number): boolean
@@ -586,7 +608,7 @@ Phonetic similarity matching.
 
 ```typescript
 soundsLike('smith', 'smyth')      // true
-soundsLike('phone', 'fone')       // true
+soundsLike('phone', 'fone', 'metaphone') // true (soundex keeps the first letter: P500 vs F500)
 
 // Different algorithms
 soundsLike('smith', 'smyth', 'soundex')   // true
@@ -600,8 +622,8 @@ soundsLike('smith', 'smyth', 'metaphone') // true
 Finds repeating patterns.
 
 ```typescript
-findPatterns('abcabcabc')         // [{ pattern: 'abc', indices: [0, 3, 6], frequency: 3 }]
-findPatterns('hello world hello') // [{ pattern: 'hello', indices: [0, 12], frequency: 2 }]
+findPatterns('abcabcabc')[0]      // { pattern: 'abc', indices: [0, 3, 6], length: 3, frequency: 3 }
+findPatterns('hello world hello')[0] // { pattern: 'hello', indices: [0, 12], length: 5, frequency: 2 }
 ```
 
 #### isRepeating(str: string): boolean
@@ -663,9 +685,14 @@ interface RandomOptions {
   numbers?: boolean;        // Default: true
   symbols?: boolean;        // Default: false
   excludeSimilar?: boolean; // Default: false
-  customCharset?: string;   // Default: undefined
+  customCharset?: string;   // Default: undefined (picked per code point)
+  secure?: boolean;         // Default: false — true uses crypto.getRandomValues and throws if it is missing
 }
 ```
+
+Without `secure: true`, `random()` uses `Math.random()`. Always pass `secure: true` for
+passwords, tokens and IDs. `generatePronounceable()`, `generateFromPattern()` and
+`shuffle()` always use `Math.random()` and must not be used for secrets.
 
 #### generatePronounceable(length: number): string
 
@@ -715,7 +742,7 @@ interface MaskOptions {
 Masks email addresses.
 
 ```typescript
-maskEmail('john.doe@example.com') // 'j*****e@example.com'
+maskEmail('john.doe@example.com') // 'j******e@example.com'
 maskEmail('a@b.com')              // 'a@b.com'
 ```
 
@@ -730,12 +757,14 @@ maskCreditCard('4532015112830366')     // '************0366'
 
 #### hash(str: string, algorithm: HashAlgorithm): string
 
-Generates hash strings.
+Hex digest of the UTF-8 bytes of `str` (real MD5 / SHA-1 / SHA-256, same output as Node's
+`crypto.createHash`). Since 1.1.0; 1.0.0 returned a 32-bit checksum under these names.
+MD5 and SHA-1 are not collision resistant, and none of these is a password hash.
 
 ```typescript
-hash('password', 'md5')           // 'a9b9f04336...'
-hash('password', 'sha1')          // '5baa61e4c9...'
-hash('password', 'sha256')        // 'ef92fc2bfb...'
+hash('password', 'md5')           // '5f4dcc3b5aa765d61d8327deb882cf99'
+hash('password', 'sha1')          // '5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8'
+hash('password', 'sha256')        // '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8'
 ```
 
 ### Visual Formatting

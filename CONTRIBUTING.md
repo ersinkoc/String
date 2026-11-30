@@ -22,8 +22,8 @@ This project follows a Code of Conduct that all contributors are expected to adh
 1. **Fork the repository** on GitHub
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/ersinkoc/string.git
-   cd string
+   git clone https://github.com/ersinkoc/String.git
+   cd String
    ```
 3. **Install dependencies**:
    ```bash
@@ -38,7 +38,7 @@ This project follows a Code of Conduct that all contributors are expected to adh
 
 ### Requirements
 
-- Node.js 14 or higher
+- Node.js 18 or higher
 - npm 6 or higher
 - TypeScript knowledge for core contributions
 
@@ -70,6 +70,8 @@ npm run test:watch     # Run tests in watch mode
 npm run typecheck      # TypeScript type checking
 npm run lint           # Lint code
 npm run lint:fix       # Fix linting issues
+npm run check          # Lint, typecheck and tests with coverage thresholds
+npm run test:package   # Pack, install and import the archive (ESM, CJS, types)
 ```
 
 ## Making Changes

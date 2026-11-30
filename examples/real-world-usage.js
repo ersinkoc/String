@@ -254,12 +254,14 @@ class SecurityHelper {
     return masked;
   }
 
+  // Secrets must come from the CSPRNG: pass `secure: true`. generateFromPattern() and
+  // generatePronounceable() use Math.random() and are only for non-secret values.
   static generateSecureIds() {
     return {
-      sessionId: Str.random(32),
-      apiKey: Str.generateFromPattern('XXXX-XXXX-XXXX-XXXX'),
-      tempPassword: Str.generatePronounceable(12),
-      hash: Str.hash('sensitive-data', 'sha256')
+      sessionId: Str.random(32, { secure: true }),
+      apiKey: Str.random(32, { secure: true, excludeSimilar: true }),
+      tempPassword: Str.random(16, { secure: true, symbols: true }),
+      fingerprint: Str.hash('sensitive-data', 'sha256')
     };
   }
 

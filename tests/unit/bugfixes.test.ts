@@ -32,11 +32,9 @@ describe('Bug Fixes - CRITICAL Severity', () => {
       console.warn = originalWarn;
     });
 
-    it('should warn users about non-cryptographic hashes', () => {
-      hash('test', 'md5');
-      expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining('WARNING: hash() uses simple checksums')
-      );
+    it('computes real digests instead of warning about fake ones', () => {
+      expect(hash('test', 'md5')).toBe('098f6bcd4621d373cade4e832627b4f6');
+      expect(console.warn).not.toHaveBeenCalled();
     });
 
     it('should still generate consistent hashes for non-security use cases', () => {

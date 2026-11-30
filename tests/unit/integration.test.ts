@@ -68,7 +68,7 @@ describe('Integration Tests', () => {
         ar: 'مرحبا بالعالم! كيف حالك اليوم؟'
       };
 
-      Object.entries(multilingualContent).forEach(([lang, text]) => {
+      Object.values(multilingualContent).forEach((text) => {
         // Process each language
         const processed = {
           original: text,
@@ -131,8 +131,9 @@ describe('Integration Tests', () => {
         ];
 
         operations.forEach(operation => {
-          const functional = Str[operation as keyof typeof Str](Str.trim(testCase)) as string;
-          const chainable = chain(testCase).trim()[operation as keyof typeof chain]().value();
+          const functional = (Str as unknown as Record<string, (s: string) => string>)[operation]!(Str.trim(testCase));
+          const trimmed = chain(testCase).trim() as unknown as Record<string, () => { value(): string }>;
+          const chainable = trimmed[operation]!().value();
           
           expect(functional).toBe(chainable);
         });
@@ -186,7 +187,7 @@ describe('Integration Tests', () => {
   describe('Plugin integration', () => {
     beforeEach(() => {
       // Clear any existing plugins
-      const pluginNames = core.listPlugins();
+      core.listPlugins();
       // Note: We can't actually remove plugins in current implementation
       // This is just a conceptual test
     });
@@ -214,10 +215,7 @@ describe('Integration Tests', () => {
     });
 
     it('should handle plugin dependencies', () => {
-      let coreInstance: any;
-      
       const basePlugin = createPlugin('base', '1.0.0', (core) => {
-        coreInstance = core;
         core.extend('baseMethod', (str: string) => str.toUpperCase());
       });
 

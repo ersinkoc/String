@@ -81,8 +81,8 @@ describe('Advanced features', () => {
     it('should find repeating patterns', () => {
       const patterns = findPatterns('abcabcabc');
       expect(patterns.length).toBeGreaterThan(0);
-      expect(patterns[0].pattern).toBe('abc');
-      expect(patterns[0].frequency).toBe(3);
+      expect(patterns[0]!.pattern).toBe('abc');
+      expect(patterns[0]!.frequency).toBe(3);
     });
 
     it('should respect minimum length', () => {
@@ -379,30 +379,25 @@ describe('Advanced features', () => {
 
   describe('hash', () => {
     it('should generate MD5 hash', () => {
-      const result = hash('hello', 'md5');
-      expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThan(0);
+      expect(hash('hello', 'md5')).toBe('5d41402abc4b2a76b9719d911017c592');
     });
 
     it('should generate SHA1 hash', () => {
-      const result = hash('hello', 'sha1');
-      expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThanOrEqual(8);
+      expect(hash('hello', 'sha1')).toBe('aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d');
     });
 
     it('should generate SHA256 hash', () => {
-      const result = hash('hello', 'sha256');
-      expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThanOrEqual(16);
+      expect(hash('hello', 'sha256')).toBe('2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');
     });
 
     it('should throw error for unknown algorithm', () => {
       expect(() => hash('hello', 'unknown' as any)).toThrow('Unknown hash algorithm: unknown');
     });
 
-    it('🎯 should hit line 356: handle empty string in MD5', () => {
-      const result = hash('', 'md5'); // Empty string hits line 356
-      expect(result).toBe('0'); // Returns hash.toString(16) which is '0' for empty
+    it('should hash the empty string', () => {
+      expect(hash('', 'md5')).toBe('d41d8cd98f00b204e9800998ecf8427e');
+      expect(hash('', 'sha1')).toBe('da39a3ee5e6b4b0d3255bfef95601890afd80709');
+      expect(hash('', 'sha256')).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
     });
   });
 

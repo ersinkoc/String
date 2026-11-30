@@ -5,6 +5,84 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-30
+
+First release since 1.0.0. It also ships the audit fixes committed between October and
+December 2025 that were never published. Those added the `secure` option to `random()` and
+new input limits that now throw where 1.0.0 did not: `repeat` count > 1 000 000, `pad`/`random`/
+`generatePronounceable` length > 1 000 000, negative `random`/`generatePronounceable`/`truncate` lengths, `pad` with an
+empty fill, `wrap` width ≤ 0 or indent ≥ width, `progressBar` width ≤ 0 or > 10 000,
+`findPatterns` on strings over 1000 characters or `minLength` < 1, `generateFromPattern` patterns
+over 100 000 characters, `isEmpty` on non-strings, and `decodeHex` on odd-length or non-hex input.
+
+### Fixed
+
+- **ESM import was broken**: `import ... from '@oxog/string'` failed with `ERR_MODULE_NOT_FOUND`
+  because the ESM build used extensionless relative imports. The package is now bundled into
+  `dist/index.mjs` (ESM) and `dist/index.js` (CommonJS) with matching type declarations.
+- `trim`/`trimStart`/`trimEnd` with custom characters treated them as a regex character class:
+  `trim(s, '_-.')` threw `Range out of order`, `trim(s, 'a-z')` stripped every lowercase letter,
+  emoji were split into lone surrogates, and long runs took quadratic time. Characters are now
+  matched literally, per code point, in linear time.
+- `truncate`, `pad`, `mask` and `random({ customCharset })` could split surrogate pairs (and
+  `truncate` ZWJ emoji / combining marks), producing invalid strings. `truncate` cuts on grapheme
+  boundaries; `pad`, `mask` and `random` work per code point.
+- Case conversion dropped non-ASCII letters (`toSnakeCase('café')` → `'caf'`) and mangled
+  upper-case input and acronyms (`toCamelCase('HELLO_WORLD')` → `'hELLOWORLD'`,
+  `toSnakeCase('XMLHttpRequest')` → `'xmlhttp_request'`).
+- `toTitleCase(str, 'tr')` lower-cased without the locale (`'İSTANBUL'` → `'İ̇stanbul'` with a
+  double dot) and collapsed line breaks and repeated spaces.
+- `hash(str, 'md5' | 'sha1' | 'sha256')` returned a 32-bit checksum and logged a warning on every
+  call. It now returns real MD5 / SHA-1 / SHA-256 hex digests of the UTF-8 bytes, identical to
+  Node's `crypto.createHash`, without logging.
+- `random(n, { secure: true })` silently fell back to `Math.random()` when `globalThis.crypto` is
+  missing (Node 14/16, and Node 18 without global Web Crypto). It now throws instead.
+- `mask()` with a negative `unmaskedStart`/`unmaskedEnd` revealed most of the input
+  (`'abcdef'` → `'abcd********'`); it now throws a `RangeError`.
+- `slugify` did not escape the separator when trimming (`separator: 's'` built `/^\s+/`), mishandled
+  multi-character separators, and dropped `ß`, `ø`, `ł`, `æ`, `đ`, `þ`, ... (`'Straße'` → `'strae'`).
+- `soundex` did not follow the Soundex rules (`Pfister` → `P123`, `Tymczak` → `T520`,
+  `Honeyman` → `H500`; now `P236`, `T522`, `H555`). Accented letters are folded first.
+- Quadratic-time regexes: `stripHtml` on unterminated tags (`'<'.repeat(50000)` took ~2.7 s) and
+  `extractEmails` on long dotted input (~2.3 s) now run in linear time. `extractEmails` no longer
+  accepts `|` in the top-level domain.
+- `levenshteinDistance`/`similarity` allocated a full n×m matrix (~800 MB for two 8000-character
+  strings); they now use two rows.
+- `isEmoji`/`stripEmojis` treated all of U+2000–U+3300 as emoji, so `'—'`, `'…'`, `'€'` and arrows
+  were removed; flags and skin-tone sequences are now removed whole.
+- `toTable` dropped cells from short rows and mis-aligned CJK text; `boxify` mis-aligned CJK text.
+  Both measure terminal column width; emoji count as two columns in `getStringWidth`.
+- `progressBar(NaN)` printed `NaN%`; it now shows `0.0%`.
+- The colour plugin's `colorize(str, 'constructor')` inserted `Object`'s source text.
+- Without `Buffer` (browsers), `decodeBase64` turned a decoded `%41` into `A`, and the pure
+  JavaScript fallback produced wrong padding (`'a'` → `'YQAA'`).
+- `wrap` merged paragraphs (existing line breaks were discarded) and accepted `NaN` as a width.
+
+### Added
+
+- `random(length, { secure: true })` (from the unreleased audit fixes; see above for the 1.1.0 behaviour).
+- `"./package.json"` export, separate ESM (`index.d.mts`) and CommonJS (`index.d.ts`) type
+  declarations, and `sideEffects: false`.
+- `StringCore.getExtension()` in the plugin interface type, so plugins can call other plugins'
+  extensions without casts.
+
+### Changed
+
+- Case conversion splits words on separators, camelCase humps and acronyms, and lower-cases the
+  remaining letters: `toCamelCase('XMLHttpRequest')` is now `'xmlHttpRequest'`,
+  `toPascalCase('XMLHttpRequest')` is `'XmlHttpRequest'`, `toCamelCase('helloWORLD')` is `'helloWorld'`.
+- `hash()` output changed completely (real digests instead of a checksum).
+- `wrap()` keeps existing line breaks; `toTitleCase()` keeps the original whitespace.
+- `truncate()` and `wrap()` throw for `NaN` lengths/widths.
+- Minimum Node.js version is 18 (`engines`); the build targets ES2018.
+- Build switched from `tsc` (separate `dist/cjs`, `dist/esm`, `dist/types` trees) to a bundled
+  `tsup` build. Deep imports into `dist/cjs/...` or `dist/esm/...` no longer exist.
+
+### Deprecated
+
+- `WrapOptions.break` and `WrapOptions.width` never had any effect; use `cut` and the `width`
+  argument instead.
+
 ## [1.0.0] - 2025-07-20
 
 ### Added
