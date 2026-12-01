@@ -20,12 +20,22 @@ function getSegmenter(): GraphemeSegmenter | null {
  * keeps surrogate pairs intact but splits combining marks and ZWJ emoji sequences.
  */
 export function getGraphemes(str: string): string[] {
+  return Array.from(iterateGraphemes(str));
+}
+
+/**
+ * Lazily yields the grapheme clusters of `str` (see {@link getGraphemes}). Stopping
+ * early also stops the segmentation, so taking a prefix of a long string only
+ * segments that prefix.
+ */
+export function* iterateGraphemes(str: string): Generator<string, void, undefined> {
   const segmenter = getSegmenter();
   if (segmenter) {
-    return Array.from(segmenter.segment(str), segment => segment.segment);
+    for (const { segment } of segmenter.segment(str)) yield segment;
+    return;
   }
 
-  return [...str];
+  yield* str;
 }
 
 export function getCodePoints(str: string): number[] {

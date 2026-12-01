@@ -1,5 +1,5 @@
 import type { TruncateOptions, WrapOptions, SlugifyOptions, PadType } from '../types';
-import { reverseUnicode, getGraphemes, getStringWidth } from '../utils/unicode';
+import { reverseUnicode, getGraphemes, iterateGraphemes, getStringWidth } from '../utils/unicode';
 import { removeAccents } from '../utils/unicode';
 
 // Latin letters that Unicode does not decompose into base letter + accent, so
@@ -90,7 +90,7 @@ export function truncate(str: string, length: number, options: TruncateOptions =
  */
 function sliceGraphemes(str: string, maxLength: number): string {
   let end = 0;
-  for (const grapheme of getGraphemes(str)) {
+  for (const grapheme of iterateGraphemes(str)) {
     if (end + grapheme.length > maxLength) break;
     end += grapheme.length;
   }

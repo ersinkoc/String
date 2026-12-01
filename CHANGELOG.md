@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-01
+
+### Fixed
+
+- **`truncate` on long strings was slow.** It split the whole input into grapheme
+  clusters before keeping the prefix, so its cost grew with the input length rather than
+  the result length: truncating a 130 KB string to 1000 characters took about 2 seconds
+  on Node 18/20 (15 ms on Node 24), and a 2 MB string about 200 ms on Node 24. It now
+  stops segmenting once the prefix is complete (2 ms / 5 ms on Node 24). The result is
+  unchanged: grapheme clusters are still never cut.
+
 ## [1.1.0] - 2026-11-30
 
 First release since 1.0.0. It also ships the audit fixes committed between October and
