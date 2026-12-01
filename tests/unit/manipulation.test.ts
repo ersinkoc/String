@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { reverse, shuffle, repeat, truncate, pad, wrap, slugify } from '../../src/core/manipulation';
 
 describe('Manipulation functions', () => {

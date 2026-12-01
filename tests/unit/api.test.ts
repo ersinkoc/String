@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { Str, chain } from '../../src/index';
 
 describe('API Interfaces', () => {

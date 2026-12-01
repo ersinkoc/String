@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { 
   StringCoreImpl, 
   createPlugin, 
@@ -78,7 +79,7 @@ describe('Plugin System', () => {
     });
 
     it('should call installer function when used', () => {
-      const installer = jest.fn();
+      const installer = vi.fn();
       const plugin = createPlugin('test', '1.0.0', installer);
       
       core.use(plugin);

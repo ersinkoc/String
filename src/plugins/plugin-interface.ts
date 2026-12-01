@@ -2,6 +2,7 @@ import type { IStringPlugin, StringCore } from '../types';
 
 export class StringCoreImpl implements StringCore {
   private plugins: Map<string, IStringPlugin> = new Map();
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- holds what the public extend() accepts
   private extensions: Map<string, Function> = new Map();
 
   use(plugin: IStringPlugin): void {
@@ -14,6 +15,7 @@ export class StringCoreImpl implements StringCore {
     this.plugins.set(plugin.name, plugin);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- public 1.x signature
   extend(name: string, fn: Function): void {
     if (this.extensions.has(name)) {
       throw new Error(`Extension ${name} already exists`);
@@ -22,6 +24,7 @@ export class StringCoreImpl implements StringCore {
     this.extensions.set(name, fn);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- public 1.x signature
   getExtension(name: string): Function | undefined {
     return this.extensions.get(name);
   }
@@ -92,6 +95,7 @@ export const colorPlugin = createPlugin(
     });
     
     core.extend('stripColors', (str: string) => {
+      // eslint-disable-next-line no-control-regex -- ANSI escapes start with ESC
       return str.replace(/\x1b\[[0-9;]*m/g, '');
     });
   }

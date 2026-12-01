@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- The package is now `"type": "module"`. The ESM build moved from `dist/index.mjs` to
+  `dist/index.js` (types `dist/index.d.ts`) and the CommonJS build from `dist/index.js`
+  to `dist/index.cjs` (types `dist/index.d.cts`); `main`, `module` and `types` point to
+  the new files. `import` and `require` of `@oxog/string` resolve through `exports` as
+  before and expose the same exports. Tools that ignore `exports` and load
+  `dist/index.js` directly now get the ESM build.
+- Class names are kept in the bundles (`keepNames`).
+
+### Internal
+- Tests run on vitest 4 instead of jest (every test kept, coverage thresholds
+  unchanged; two tests added for the wide-character widths and the fallback without
+  `Intl.Segmenter`). Lint is ESLint 10 with typescript-eslint recommended-type-checked
+  (it was ESLint's basic rules only); the fixes are type-only apart from a block around
+  one `case`. Tooling follows the shared @oxog standard (managed CI, Trusted Publishing
+  release workflow, packed-archive checks with publint and Are The Types Wrong).
+- The CommonJS examples and the benchmark were renamed to `.cjs`.
+- Tooling: adopted oxog-standard.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed

@@ -107,7 +107,7 @@ export function decodeHtml(str: string): string {
     '&bull;': '\u2022'
   };
 
-  return str.replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|([a-zA-Z]+));/g, (match, dec, hex, named) => {
+  return str.replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|([a-zA-Z]+));/g, (match: string, dec: string | undefined, hex: string | undefined, named: string | undefined) => {
     // Handle decimal numeric entity (&#65;)
     if (dec) {
       const code = parseInt(dec, 10);

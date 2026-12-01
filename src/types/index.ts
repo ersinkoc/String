@@ -91,8 +91,10 @@ export interface IStringPlugin {
 
 export interface StringCore {
   use(plugin: IStringPlugin): void;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- public 1.x signature
   extend(name: string, fn: Function): void;
   /** Looks up an extension registered by this or another plugin. */
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- public 1.x signature
   getExtension(name: string): Function | undefined;
 }
 

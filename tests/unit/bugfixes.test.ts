@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 /**
  * Comprehensive tests for all bug fixes from the bug analysis report
  * These tests verify that all identified bugs have been properly fixed
@@ -26,7 +27,7 @@ describe('Bug Fixes - CRITICAL Severity', () => {
     // Suppress console warnings for tests
     const originalWarn = console.warn;
     beforeAll(() => {
-      console.warn = jest.fn();
+      console.warn = vi.fn();
     });
     afterAll(() => {
       console.warn = originalWarn;
@@ -335,7 +336,7 @@ describe('Regression Tests - Ensure fixes don\'t break existing functionality', 
 
   it('hash() should produce consistent results despite warning', () => {
     const originalWarn = console.warn;
-    console.warn = jest.fn();
+    console.warn = vi.fn();
 
     const hash1 = hash('test', 'md5');
     const hash2 = hash('test', 'md5');

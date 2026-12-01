@@ -303,12 +303,12 @@ Optimized algorithms and implementations:
 Explore comprehensive examples and documentation:
 
 ### Example Files
-- 📋 [Comprehensive Examples](./examples/comprehensive.js) - All 80+ functions demonstrated
-- 🏗️ [Basic Usage](./examples/basic-usage.js) - Getting started guide
+- 📋 [Comprehensive Examples](./examples/comprehensive.cjs) - All 80+ functions demonstrated
+- 🏗️ [Basic Usage](./examples/basic-usage.cjs) - Getting started guide
 - 📝 [TypeScript Usage](./examples/typescript-usage.ts) - Type-safe implementations
-- 🔌 [Plugin Development](./examples/plugin-development.js) - Custom plugin creation
-- ⚡ [Performance Benchmarks](./examples/performance.js) - Performance comparisons
-- 🌐 [Real-World Usage](./examples/real-world-usage.js) - Practical applications
+- 🔌 [Plugin Development](./examples/plugin-development.cjs) - Custom plugin creation
+- ⚡ [Performance Benchmarks](./examples/performance.cjs) - Performance comparisons
+- 🌐 [Real-World Usage](./examples/real-world-usage.cjs) - Practical applications
 
 ### Additional Documentation
 - 📖 [Complete API Reference](./docs/API.md) - Detailed function documentation

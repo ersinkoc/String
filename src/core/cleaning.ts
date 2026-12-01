@@ -70,6 +70,7 @@ export function normalizeWhitespace(str: string): string {
 
 export function removeNonPrintable(str: string): string {
   if (!str || typeof str !== 'string') return '';
+  // eslint-disable-next-line no-control-regex -- matching control characters is the point
   return str.replace(/[\x00-\x1F\x7F-\x9F]/g, '');
 }
 
@@ -169,6 +170,7 @@ function removeTags(str: string): string {
 
 export function stripAnsi(str: string): string {
   if (!str || typeof str !== 'string') return '';
+  // eslint-disable-next-line no-control-regex -- ANSI escapes start with ESC
   const ansiRegex = /\x1b\[[0-9;]*m/g;
   return str.replace(ansiRegex, '');
 }

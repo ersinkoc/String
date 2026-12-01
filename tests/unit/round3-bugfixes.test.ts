@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 /**
  * Round 3 Bug Fixes Test Suite
  * Tests for newly discovered bugs after rounds 1 and 2
@@ -133,16 +134,16 @@ describe('Round 3 Bug Fixes - MEDIUM Severity', () => {
 
 describe('Round 3 Bug Fixes - LOW Severity', () => {
   describe('BUG #46: extractEmails() - Weak validation', () => {
-    it('should extract valid emails', () => {
+    it('should extract valid emails', async () => {
       const text = 'Contact us at test@example.com or support@test.org';
-      const emails = require('../../src/core/advanced').extractEmails(text);
+      const emails = (await import('../../src/core/advanced')).extractEmails(text);
       expect(emails).toContain('test@example.com');
       expect(emails).toContain('support@test.org');
     });
 
-    it('should not extract obviously invalid emails', () => {
+    it('should not extract obviously invalid emails', async () => {
       const text = 'Not an email: @example.com or test@ or @';
-      const emails = require('../../src/core/advanced').extractEmails(text);
+      const emails = (await import('../../src/core/advanced')).extractEmails(text);
       expect(emails).not.toContain('@example.com');
       expect(emails).not.toContain('test@');
       expect(emails).not.toContain('@');
@@ -150,16 +151,16 @@ describe('Round 3 Bug Fixes - LOW Severity', () => {
   });
 
   describe('BUG #47: extractUrls() - Weak validation', () => {
-    it('should extract valid URLs', () => {
+    it('should extract valid URLs', async () => {
       const text = 'Visit https://example.com or http://test.org';
-      const urls = require('../../src/core/advanced').extractUrls(text);
+      const urls = (await import('../../src/core/advanced')).extractUrls(text);
       expect(urls).toContain('https://example.com');
       expect(urls).toContain('http://test.org');
     });
 
-    it('should handle URLs with paths and query strings', () => {
+    it('should handle URLs with paths and query strings', async () => {
       const text = 'Check https://example.com/path?query=value';
-      const urls = require('../../src/core/advanced').extractUrls(text);
+      const urls = (await import('../../src/core/advanced')).extractUrls(text);
       expect(urls).toContain('https://example.com/path?query=value');
     });
   });

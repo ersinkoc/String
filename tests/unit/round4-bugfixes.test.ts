@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest';
 /**
  * Tests for Round 4 Bug Fixes
  * Testing all 17 bugs discovered in comprehensive audit

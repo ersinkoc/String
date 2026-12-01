@@ -1,3 +1,4 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
 /**
  * Regression tests for the v1.1.0 hardening round. Each block reproduces a defect that
  * shipped in 1.0.0 (or in the unreleased source after it) and failed before its fix.
@@ -216,7 +217,7 @@ describe('random', () => {
 
   it('never falls back to Math.random() when secure output is requested', () => {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
-    const spy = jest.spyOn(Math, 'random');
+    const spy = vi.spyOn(Math, 'random');
     Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true, writable: true });
     try {
       expect(() => random(16, { secure: true })).toThrow('globalThis.crypto.getRandomValues');
@@ -229,7 +230,7 @@ describe('random', () => {
   });
 
   it('uses crypto.getRandomValues for secure output', () => {
-    const spy = jest.spyOn(globalThis.crypto, 'getRandomValues');
+    const spy = vi.spyOn(globalThis.crypto, 'getRandomValues');
     try {
       expect(random(8, { secure: true })).toHaveLength(8);
       expect(spy).toHaveBeenCalled();
@@ -250,7 +251,7 @@ describe('hash', () => {
   });
 
   it('does not log on every call', () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     try {
       hash('x', 'sha256');
       expect(warn).not.toHaveBeenCalled();

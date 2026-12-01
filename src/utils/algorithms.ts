@@ -158,6 +158,7 @@ export function metaphone(str: string): string {
     switch (char) {
       case 'B':
         if (i === word.length - 1 && prev === 'M') {
+          // silent B after M at the end
         } else {
           metaphone += 'B';
         }
@@ -187,7 +188,9 @@ export function metaphone(str: string): string {
         break;
       case 'G':
         if (next === 'H' && i > 0) {
+          // silent G before H
         } else if (next === 'N' && i === word.length - 2) {
+          // silent G in final GN
         } else if (next === 'E' || next === 'I' || next === 'Y') {
           metaphone += 'J';
         } else {

@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { 
   similarity, 
   fuzzyMatch, 
@@ -231,7 +232,7 @@ describe('Advanced features', () => {
         numbers: false, 
         symbols: true 
       });
-      expect(symbolResult).toMatch(/^[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]+$/);
+      expect(symbolResult).toMatch(/^[!@#$%^&*()_+\-=[\]{}|;:,.<>?]+$/);
     });
   });
 
@@ -293,7 +294,7 @@ describe('Advanced features', () => {
       expect(yResult).toBe('Y'); // Should return unchanged
     });
 
-    it('🚀 EXTREME PROTOTYPE MANIPULATION: Force line 156 execution', () => {
+    it('🚀 EXTREME PROTOTYPE MANIPULATION: Force line 156 execution', async () => {
       // MASTERCLASS TECHNIQUE: Complete String.prototype hijacking
       const originalReplace = String.prototype.replace;
       let callbackRef: any = null;
@@ -306,8 +307,8 @@ describe('Advanced features', () => {
       
       try {
         // Clear modules to pick up our hijacked prototype
-        jest.resetModules();
-        const { generateFromPattern } = require('../../src/core/advanced');
+        vi.resetModules();
+        const { generateFromPattern } = await import('../../src/core/advanced');
         
         // Call the function to capture the callback
         generateFromPattern('X#');
@@ -334,7 +335,7 @@ describe('Advanced features', () => {
       } finally {
         // Always restore original prototype
         String.prototype.replace = originalReplace;
-        jest.resetModules();
+        vi.resetModules();
       }
     });
   });

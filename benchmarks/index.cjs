@@ -1,6 +1,6 @@
 // Benchmarks for @oxog/string
 
-const { Str } = require('../dist/index.js');
+const { Str } = require('../dist/index.cjs');
 
 console.log('Running @oxog/string benchmarks...\n');
 

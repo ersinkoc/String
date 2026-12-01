@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 /**
  * Regression (1.1.1): `truncate` segmented the whole input into grapheme
  * clusters before keeping a prefix, so truncating a long string cost time
@@ -9,7 +10,7 @@ describe('truncate segments only the prefix it keeps', () => {
   let yielded = 0;
 
   beforeEach(() => {
-    jest.resetModules();
+    vi.resetModules();
     yielded = 0;
     class CountingSegmenter {
       private inner = new RealSegmenter(undefined, { granularity: 'grapheme' });
@@ -27,15 +28,15 @@ describe('truncate segments only the prefix it keeps', () => {
     (Intl as unknown as { Segmenter: unknown }).Segmenter = RealSegmenter;
   });
 
-  it('reads about as many clusters as the result holds, not the whole input', () => {
-    const { truncate } = require('../../src/core/manipulation') as typeof import('../../src/core/manipulation');
+  it('reads about as many clusters as the result holds, not the whole input', async () => {
+    const { truncate } = (await import('../../src/core/manipulation'));
     const input = 'Hello World! '.repeat(10000);
     expect(truncate(input, 100)).toBe(input.slice(0, 97) + '...');
     expect(yielded).toBeLessThanOrEqual(100);
   });
 
-  it('still keeps grapheme clusters whole', () => {
-    const { truncate } = require('../../src/core/manipulation') as typeof import('../../src/core/manipulation');
+  it('still keeps grapheme clusters whole', async () => {
+    const { truncate } = (await import('../../src/core/manipulation'));
     expect(truncate('👨‍👩‍👧👨‍👩‍👧abc', 12)).toBe('👨‍👩‍👧...');
     expect(truncate('ééé', 5, { suffix: '..' })).toBe('é..');
   });

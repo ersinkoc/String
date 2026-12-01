@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { 
   encodeBase64, 
   decodeBase64, 
@@ -267,10 +268,10 @@ describe('Encoding functions', () => {
       (global as any).atob = originalAtob;
     });
 
-    it('should use pure JavaScript base64 encoding when Buffer/btoa not available', () => {
+    it('should use pure JavaScript base64 encoding when Buffer/btoa not available', async () => {
       // Re-import to get the functions without Buffer/btoa
-      jest.resetModules();
-      const { encodeBase64, decodeBase64 } = require('../../src/core/encoding');
+      vi.resetModules();
+      const { encodeBase64, decodeBase64 } = await import('../../src/core/encoding');
       
       const encoded = encodeBase64('hello');
       expect(encoded).toBeTruthy(); // Just check it produces some output
@@ -280,20 +281,20 @@ describe('Encoding functions', () => {
       expect(encodeBase64('🚀')).toBeTruthy();
     });
 
-    it('should handle invalid base64 in pure JavaScript implementation', () => {
-      jest.resetModules();
-      const { decodeBase64 } = require('../../src/core/encoding');
+    it('should handle invalid base64 in pure JavaScript implementation', async () => {
+      vi.resetModules();
+      const { decodeBase64 } = await import('../../src/core/encoding');
       
       // Invalid base64 should return empty string or handle gracefully
       expect(() => decodeBase64('invalid!')).not.toThrow();
     });
 
-    it('should use btoa when Buffer unavailable but btoa available', () => {
+    it('should use btoa when Buffer unavailable but btoa available', async () => {
       // Restore btoa but keep Buffer deleted
       (global as any).btoa = originalBtoa;
       
-      jest.resetModules();
-      const { encodeBase64 } = require('../../src/core/encoding');
+      vi.resetModules();
+      const { encodeBase64 } = await import('../../src/core/encoding');
       
       const result = encodeBase64('café');
       expect(typeof result).toBe('string');
@@ -302,12 +303,12 @@ describe('Encoding functions', () => {
       delete (global as any).btoa; // Clean up for next test
     });
 
-    it('should use atob when Buffer unavailable but atob available', () => {
+    it('should use atob when Buffer unavailable but atob available', async () => {
       // Restore atob but keep Buffer deleted
       (global as any).atob = originalAtob;
       
-      jest.resetModules();
-      const { decodeBase64 } = require('../../src/core/encoding');
+      vi.resetModules();
+      const { decodeBase64 } = await import('../../src/core/encoding');
       
       // Test with a base64 that would trigger the escape/unescape path
       const result = decodeBase64('aGVsbG8='); // Standard base64 for "hello"

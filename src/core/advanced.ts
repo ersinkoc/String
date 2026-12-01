@@ -6,15 +6,17 @@ import { getStringWidth } from '../utils/unicode';
 // String Similarity & Matching
 export function similarity(str1: string, str2: string, algorithm: SimilarityAlgorithm = 'levenshtein'): number {
   switch (algorithm) {
-    case 'levenshtein':
+    case 'levenshtein': {
       const maxLength = Math.max(str1.length, str2.length);
       if (maxLength === 0) return 1;
       return 1 - levenshteinDistance(str1, str2) / maxLength;
+    }
     case 'jaro':
       return jaroDistance(str1, str2);
     case 'cosine':
       return cosineDistance(str1, str2);
     default:
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- reached by untyped callers
       throw new Error(`Unknown similarity algorithm: ${algorithm}`);
   }
 }
@@ -30,6 +32,7 @@ export function soundsLike(str1: string, str2: string, algorithm: SoundsLikeAlgo
     case 'metaphone':
       return metaphone(str1) === metaphone(str2);
     default:
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- reached by untyped callers
       throw new Error(`Unknown sounds-like algorithm: ${algorithm}`);
   }
 }
@@ -285,6 +288,7 @@ export function hash(str: string, algorithm: HashAlgorithm): string {
     case 'sha256':
       return sha256(str);
     default:
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- reached by untyped callers
       throw new Error(`Unknown hash algorithm: ${algorithm}`);
   }
 }
@@ -302,7 +306,7 @@ export function toTable(data: string[][], options: TableOptions = {}): string {
 
   // BUG #12 FIX: Avoid spread operator stack overflow for large arrays
   const maxCols = data.reduce((max, row) => Math.max(max, row.length), 0);
-  const colWidths = new Array(maxCols).fill(0);
+  const colWidths = new Array<number>(maxCols).fill(0);
 
   // Calculate column widths - convert all cells to strings. Widths are terminal columns,
   // so CJK text and combining marks line up.

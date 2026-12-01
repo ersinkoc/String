@@ -38,16 +38,21 @@ export function indexOfAll(str: string, search: string): number[] {
   return boyerMooreSearch(str, search);
 }
 
+/** The part of Intl.Segmenter (ES2022 lib types are not assumed) that words() uses. */
+type WordSegmenterConstructor = new (locale: string, options: { granularity: 'word' }) => {
+  segment(input: string): Iterable<{ segment: string; isWordLike?: boolean }>;
+};
+
 export function words(str: string, locale?: string): string[] {
   // BUG #60 FIX: Validate input is a string
   if (!str || typeof str !== 'string') return [];
 
   if (locale && typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
     try {
-      const segmenter = new (Intl as any).Segmenter(locale, { granularity: 'word' });
+      const segmenter = new (Intl as unknown as { Segmenter: WordSegmenterConstructor }).Segmenter(locale, { granularity: 'word' });
       return Array.from(segmenter.segment(str))
-        .filter((segment: any) => segment.isWordLike)
-        .map((segment: any) => segment.segment);
+        .filter((segment) => segment.isWordLike)
+        .map((segment) => segment.segment);
     } catch {
       // Fall back to default implementation if locale is invalid
     }

@@ -1,3 +1,4 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { 
   getGraphemes,
   getCodePoints,
@@ -297,5 +298,30 @@ describe('Unicode utilities', () => {
       const eCombining = 'e\u0301'; // e + combining acute = é
       expect(getStringWidth(eCombining)).toBe(1);
     });
+  });
+});
+describe('getStringWidth wide ranges', () => {
+  it('counts CJK, Hangul, compatibility, fullwidth and supplementary ideographs as two columns', () => {
+    for (const char of ['가', '豈', '︐', '︰', 'Ａ', '￠', '𠀀', '𰀀', '〈']) {
+      expect(getStringWidth(char)).toBe(2);
+    }
+  });
+});
+
+describe('without Intl.Segmenter', () => {
+  const intl = Intl as unknown as { Segmenter?: unknown };
+  const RealSegmenter = intl.Segmenter;
+
+  afterEach(() => {
+    intl.Segmenter = RealSegmenter;
+    vi.resetModules();
+  });
+
+  it('falls back to code points (surrogate pairs stay whole)', async () => {
+    intl.Segmenter = undefined;
+    vi.resetModules();
+    const unicode = await import('../../src/utils/unicode');
+    expect(unicode.getGraphemes('a😀b')).toEqual(['a', '😀', 'b']);
+    expect(unicode.getGraphemes('é')).toEqual(['e', '́']);
   });
 });

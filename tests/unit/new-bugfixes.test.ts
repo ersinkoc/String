@@ -1,3 +1,4 @@
+import { describe, test, expect, vi } from 'vitest';
 /**
  * Comprehensive tests for 19 NEW bugs found and fixed in this analysis
  * Branch: claude/repo-bug-analysis-fixes-01RcJPETvXo1qLdn8DVRJVx8
@@ -318,7 +319,7 @@ describe('Bug Fix Regression Tests', () => {
   test('hash() should still work despite security warnings', () => {
     // Suppress console.warn for this test
     const originalWarn = console.warn;
-    console.warn = jest.fn();
+    console.warn = vi.fn();
 
     expect(hash('test', 'md5')).toBeTruthy();
     expect(hash('test', 'sha1')).toBeTruthy();

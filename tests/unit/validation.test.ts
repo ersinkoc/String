@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { isEmail, isUrl, isUuid, isHexColor, isBase64, isJson, isNumeric, isAlpha, isAlphanumeric, isEmpty } from '../../src/core/validation';
 
 describe('Validation functions', () => {

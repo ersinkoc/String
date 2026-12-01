@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest';
 import { Str, chain, core, createPlugin } from '../../src/index';
 
 describe('Integration Tests', () => {
