@@ -243,6 +243,8 @@ Grapheme-aware functions (`reverse`, `truncate`, `chars`, `graphemes`, `shuffle`
 `random({ customCharset })` work on whole code points, so emoji are never split into lone
 surrogates. Lengths passed to `truncate` and `pad` are UTF-16 code units, as in
 `String.prototype`; a cut that would land inside a grapheme moves back to the previous boundary.
+`similarity`, `fuzzyMatch`, `levenshteinDistance`, `jaroDistance` and `cosineDistance` compare
+code points, so an emoji counts as one character (`similarity('😀a', '😀b')` is `0.5`).
 
 ```typescript
 reverse('🚀🌍');           // '🌍🚀'

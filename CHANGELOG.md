@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`extractUrls` kept the punctuation that ends a sentence.** `'See https://example.com.'`
+  gave `'https://example.com.'` and `'(see https://x.com/a)'` gave `'https://x.com/a)'`.
+  Like GitHub's autolinker, trailing `? ! . , : * _ ~` and a closing `)` without a matching
+  `(` in the URL are now dropped; balanced parentheses such as
+  `https://en.wikipedia.org/wiki/Foo_(bar)` are kept.
+- **`similarity`, `fuzzyMatch` and `levenshteinDistance` counted UTF-16 code units**, so an
+  emoji was two characters (`similarity('😀a', '😀b')` was `0.667`,
+  `levenshteinDistance('🚀', '🌍')` was `2`). Every similarity algorithm (`levenshtein`,
+  `jaro`, `cosine`) now compares code points: `0.5` and `1`. Results for text without
+  astral characters are unchanged.
+- **`repeat` failed with `RangeError: Invalid array length` for `NaN` and fractional counts**
+  (and reported `Infinity` as exceeding the maximum). Counts that are not integers now throw
+  `RangeError: Count must be a non-negative integer, got <count>`.
+- **`stripAnsi` removed only colour codes (SGR).** Cursor movement, erase, private-mode
+  (`ESC[?25l`), 8-bit CSI and OSC sequences (window titles, `ESC]8` hyperlinks) were left in
+  the text. It now removes every ANSI escape sequence (the pattern of the `ansi-regex`
+  package).
 - **`wrap(str, width, { cut: true })` did not break long words after the first word of a
   line.** A word longer than the width was cut only when it started the text or paragraph;
   after another word it was moved to its own line whole (`wrap('a bbbbbbbbbb', 4, { cut: true })`

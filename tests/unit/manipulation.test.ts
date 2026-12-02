@@ -40,6 +40,12 @@ describe('Manipulation functions', () => {
   });
 
   describe('repeat', () => {
+    it('rejects counts that are not integers with a RangeError', () => {
+      expect(() => repeat('ab', 2.5)).toThrow(RangeError);
+      expect(() => repeat('ab', NaN)).toThrow('Count must be a non-negative integer');
+      expect(() => repeat('ab', Infinity)).toThrow('Count must be a non-negative integer');
+    });
+
     it('should repeat string', () => {
       expect(repeat('a', 3)).toBe('aaa');
       expect(repeat('hello', 2)).toBe('hellohello');

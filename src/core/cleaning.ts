@@ -168,11 +168,21 @@ function removeTags(str: string): string {
   return out + str.slice(pos);
 }
 
+// Every ANSI escape sequence: CSI (colours, cursor movement, erase, private modes; ESC [
+// or the 8-bit 0x9B) and OSC strings such as titles and hyperlinks, terminated by BEL,
+// ESC \ or 0x9C. Pattern from the ansi-regex package (MIT, v6.1).
+const ANSI_STRING_TERMINATOR = '(?:\\u0007|\\u001B\\u005C|\\u009C)';
+const ANSI_REGEX = new RegExp(
+  [
+    `[\\u001B\\u009B][[\\]()#;?]*(?:(?:(?:(?:;[-a-zA-Z\\d\\/#&.:=?%@~_]+)*|[a-zA-Z\\d]+(?:;[-a-zA-Z\\d\\/#&.:=?%@~_]*)*)?${ANSI_STRING_TERMINATOR})`,
+    '(?:(?:\\d{1,4}(?:;\\d{0,4})*)?[\\dA-PR-TZcf-nq-uy=><~]))',
+  ].join('|'),
+  'g'
+);
+
 export function stripAnsi(str: string): string {
   if (!str || typeof str !== 'string') return '';
-  // eslint-disable-next-line no-control-regex -- ANSI escapes start with ESC
-  const ansiRegex = /\x1b\[[0-9;]*m/g;
-  return str.replace(ansiRegex, '');
+  return str.replace(ANSI_REGEX, '');
 }
 
 export function removeAccents(str: string): string {

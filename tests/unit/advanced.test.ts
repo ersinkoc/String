@@ -486,4 +486,20 @@ describe('Advanced features', () => {
       expect(result).not.toContain('%');
     });
   });
+
+  describe('extractUrls trailing punctuation', () => {
+    it('drops sentence punctuation and unbalanced closing parens', () => {
+      expect(extractUrls('See https://example.com.')).toEqual(['https://example.com']);
+      expect(extractUrls('(see https://x.com/a), then http://y.org!')).toEqual(['https://x.com/a', 'http://y.org']);
+      expect(extractUrls('https://en.wikipedia.org/wiki/Foo_(bar)')).toEqual(['https://en.wikipedia.org/wiki/Foo_(bar)']);
+    });
+  });
+
+  describe('similarity on code points', () => {
+    it('counts an emoji as one character', () => {
+      expect(similarity('😀a', '😀b')).toBe(0.5);
+      expect(similarity('😀', '😁', 'jaro')).toBe(0);
+      expect(similarity('hello', 'helo')).toBe(0.8);
+    });
+  });
 });

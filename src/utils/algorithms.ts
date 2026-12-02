@@ -1,9 +1,19 @@
+/** Code points of `str`, so an emoji or other astral character counts as one character. */
+function codePointsOf(str: string): number[] {
+  return Array.from(str, char => char.codePointAt(0)!);
+}
+
+/**
+ * Edit distance in code points (an emoji is one character, not two UTF-16 units).
+ */
 export function levenshteinDistance(str1: string, str2: string): number {
+  let a = codePointsOf(str1);
+  let b = codePointsOf(str2);
   // Keep the shorter string in the inner loop: memory is O(min(n, m)) instead of a full
   // n×m matrix (two 20 000-character strings used to allocate 400 million cells).
-  if (str1.length < str2.length) [str1, str2] = [str2, str1];
-  const len1 = str1.length;
-  const len2 = str2.length;
+  if (a.length < b.length) [a, b] = [b, a];
+  const len1 = a.length;
+  const len2 = b.length;
 
   if (len1 === 0) return len2;
   if (len2 === 0) return len1;
@@ -14,9 +24,9 @@ export function levenshteinDistance(str1: string, str2: string): number {
 
   for (let i = 1; i <= len1; i++) {
     current[0] = i;
-    const code = str1.charCodeAt(i - 1);
+    const code = a[i - 1];
     for (let j = 1; j <= len2; j++) {
-      const cost = code === str2.charCodeAt(j - 1) ? 0 : 1;
+      const cost = code === b[j - 1] ? 0 : 1;
       current[j] = Math.min(
         previous[j]! + 1,
         current[j - 1]! + 1,
@@ -29,7 +39,10 @@ export function levenshteinDistance(str1: string, str2: string): number {
   return previous[len2]!;
 }
 
-export function jaroDistance(str1: string, str2: string): number {
+/** Jaro similarity over code points. */
+export function jaroDistance(first: string, second: string): number {
+  const str1 = Array.from(first);
+  const str2 = Array.from(second);
   const len1 = str1.length;
   const len2 = str2.length;
 
@@ -82,16 +95,18 @@ export function cosineDistance(str1: string, str2: string): number {
   return intersection.size / Math.sqrt(vec1.size * vec2.size);
 }
 
-function getCharacterBigrams(str: string): Set<string> {
+/** Bigrams of code points (an emoji is one character). */
+function getCharacterBigrams(input: string): Set<string> {
   const bigrams = new Set<string>();
+  const chars = Array.from(input);
   // BUG #8 FIX: Handle single characters by treating them as their own "bigram"
-  if (str.length === 0) return bigrams;
-  if (str.length === 1) {
-    bigrams.add(str);
+  if (chars.length === 0) return bigrams;
+  if (chars.length === 1) {
+    bigrams.add(input);
     return bigrams;
   }
-  for (let i = 0; i < str.length - 1; i++) {
-    bigrams.add(str.slice(i, i + 2));
+  for (let i = 0; i < chars.length - 1; i++) {
+    bigrams.add(chars[i]! + chars[i + 1]!);
   }
   return bigrams;
 }

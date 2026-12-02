@@ -38,6 +38,11 @@ export function repeat(str: string, count: number, separator: string = ''): stri
     throw new Error('Count must be non-negative');
   }
 
+  // NaN, fractions and Infinity used to fail with "Invalid array length"
+  if (!Number.isInteger(count)) {
+    throw new RangeError(`Count must be a non-negative integer, got ${count}`);
+  }
+
   // BUG #61 FIX: Prevent DoS with extremely large count
   if (count > 1000000) {
     throw new Error('Count exceeds maximum allowed (1000000)');

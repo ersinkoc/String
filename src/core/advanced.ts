@@ -4,10 +4,11 @@ import { md5, sha1, sha256 } from '../utils/hash';
 import { getStringWidth } from '../utils/unicode';
 
 // String Similarity & Matching
+/** Similarity from 0 to 1. Every algorithm compares code points (an emoji is one character). */
 export function similarity(str1: string, str2: string, algorithm: SimilarityAlgorithm = 'levenshtein'): number {
   switch (algorithm) {
     case 'levenshtein': {
-      const maxLength = Math.max(str1.length, str2.length);
+      const maxLength = Math.max(Array.from(str1).length, Array.from(str2).length);
       if (maxLength === 0) return 1;
       return 1 - levenshteinDistance(str1, str2) / maxLength;
     }
@@ -98,7 +99,37 @@ export function extractEmails(str: string): string[] {
 
 export function extractUrls(str: string): string[] {
   const urlRegex = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
-  return str.match(urlRegex) || [];
+  return (str.match(urlRegex) || [])
+    .map(trimUrlEnd)
+    .filter(url => !url.endsWith('://'));
+}
+
+/**
+ * Drops what usually ends the sentence rather than the URL, like GitHub's autolinker:
+ * trailing `? ! . , : * _ ~` and a closing `)` without a matching `(` in the URL.
+ */
+function trimUrlEnd(url: string): string {
+  let opens = 0;
+  let closes = 0;
+  for (const char of url) {
+    if (char === '(') opens++;
+    else if (char === ')') closes++;
+  }
+
+  // One backward scan, so long runs of punctuation stay linear
+  let end = url.length;
+  while (end > 0) {
+    const last = url[end - 1]!;
+    if ('?!.,:*_~'.includes(last)) {
+      end--;
+    } else if (last === ')' && closes > opens) {
+      end--;
+      closes--;
+    } else {
+      break;
+    }
+  }
+  return url.slice(0, end);
 }
 
 export function extractNumbers(str: string): string[] {

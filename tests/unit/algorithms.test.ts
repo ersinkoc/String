@@ -79,7 +79,7 @@ describe('Algorithm functions', () => {
 
     it('should handle Unicode characters', () => {
       expect(levenshteinDistance('café', 'cafe')).toBe(1);
-      expect(levenshteinDistance('🚀', '🌍')).toBe(2); // Unicode characters may have different lengths
+      expect(levenshteinDistance('🚀', '🌍')).toBe(1); // one code point each (not 2 UTF-16 units)
     });
   });
 
@@ -329,6 +329,13 @@ describe('Algorithm functions', () => {
     it('should handle Z as S', () => {
       expect(metaphone('zero')).toContain('S');
       expect(metaphone('zone')).toContain('S');
+    });
+  });
+
+  describe('levenshteinDistance on code points', () => {
+    it('counts an emoji as one character', () => {
+      expect(levenshteinDistance('a', '😀')).toBe(1);
+      expect(levenshteinDistance('😀😀', '')).toBe(2);
     });
   });
 });

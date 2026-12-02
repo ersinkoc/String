@@ -215,4 +215,15 @@ describe('Cleaning functions', () => {
       expect(removeAccents('Café niño résumé')).toBe('Cafe nino resume');
     });
   });
+
+  describe('stripAnsi beyond colours', () => {
+    it('removes cursor, erase and private-mode CSI sequences and OSC strings', () => {
+      expect(stripAnsi('\x1b[2Khello')).toBe('hello');
+      expect(stripAnsi('a\x1b[1Ab\x1b[10;5H')).toBe('ab');
+      expect(stripAnsi('\x1b[?25lhidden')).toBe('hidden');
+      expect(stripAnsi('\x1b]8;;https://example.com\x07link\x1b]8;;\x07')).toBe('link');
+      expect(stripAnsi('\x1b]0;title\x1b\\text')).toBe('text');
+      expect(stripAnsi('\u009b31mred')).toBe('red');
+    });
+  });
 });
