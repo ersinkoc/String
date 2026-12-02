@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-02
+
 ### Documentation
 
 - **README examples are now tested.** `tests/readme/readme-examples.test.ts` runs every
