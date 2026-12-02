@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`wrap(str, width, { cut: true })` did not break long words after the first word of a
+  line.** A word longer than the width was cut only when it started the text or paragraph;
+  after another word it was moved to its own line whole (`wrap('a bbbbbbbbbb', 4, { cut: true })`
+  returned `'a\nbbbbbbbbbb'`). It is now cut there too: `'a\nbbbb\nbbbb\nbb'`.
+- **`slugify` with a Turkish or Azerbaijani `locale` dropped `I` and `İ`.** The text was
+  transliterated before it was lowercased, so the `ı` produced by the locale rules was
+  removed as a non-ASCII character (`slugify('ISTANBUL İzmir', { locale: 'tr' })` returned
+  `'stanbul-zmir'`). It is now lowercased first: `'istanbul-izmir'`. Results without a
+  locale are unchanged.
+- **`maskEmail` returned one- and two-character local parts unmasked**
+  (`maskEmail('ab@example.com')` returned `'ab@example.com'`). The first and last characters
+  are kept only when at least one character between them is masked: `'a@x.com'` →
+  `'*@x.com'`, `'ab@x.com'` → `'a*@x.com'`; longer addresses are masked as before.
+
 ## [1.2.0] - 2026-12-02
 
 ### Changed

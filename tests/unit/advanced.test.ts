@@ -362,6 +362,12 @@ describe('Advanced features', () => {
       expect(result).toContain('@b.com');
     });
 
+    it('never returns a short local part unmasked', () => {
+      expect(maskEmail('a@example.com')).toBe('*@example.com');
+      expect(maskEmail('ab@example.com')).toBe('a*@example.com');
+      expect(maskEmail('abc@example.com')).toBe('a*c@example.com');
+    });
+
     it('🎯 should hit line 181: handle strings without @ symbol', () => {
       const result = maskEmail('notanemail'); // No @ symbol, hits line 181
       expect(result).toBe('**********'); // Should be fully masked (10 chars)

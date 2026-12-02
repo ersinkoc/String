@@ -158,7 +158,19 @@ describe('Manipulation functions', () => {
     });
   });
 
+  describe('wrap with cut', () => {
+    it('breaks a long word that follows other words', () => {
+      expect(wrap('a bbbbbbbbbb', 4, { cut: true })).toBe('a\nbbbb\nbbbb\nbb');
+      expect(wrap('a bbbbbb c', 4, { cut: true })).toBe('a\nbbbb\nbb c');
+    });
+  });
+
   describe('slugify', () => {
+    it('keeps I and İ with the Turkish locale', () => {
+      expect(slugify('ISTANBUL İzmir', { locale: 'tr' })).toBe('istanbul-izmir');
+      expect(slugify('Işık Iğdır', { locale: 'tr' })).toBe('isik-igdir');
+    });
+
     it('should create URL-friendly slugs', () => {
       expect(slugify('Hello World')).toBe('hello-world');
       expect(slugify('This is a test!')).toBe('this-is-a-test');

@@ -173,6 +173,9 @@ function wrapLine(str: string, width: number, indent: string, cut: boolean): str
     } else {
       if (currentLine) {
         lines.push(indent + currentLine);
+        currentLine = '';
+      }
+      if (getStringWidth(word) <= width) {
         currentLine = word;
       } else {
         // Word is longer than width
@@ -217,11 +220,15 @@ export function slugify(str: string, options: SlugifyOptions = {}): string {
 
   if (!str || typeof str !== 'string') return '';
 
-  let result = removeAccents(transliterateLatin(str));
+  let result = str;
 
+  // Lowercase before transliterating, so letters produced by locale rules are
+  // transliterated too (Turkish 'I' -> 'ı' -> 'i' instead of being dropped)
   if (lowercase) {
     result = locale ? result.toLocaleLowerCase(locale) : result.toLowerCase();
   }
+
+  result = removeAccents(transliterateLatin(result));
 
   if (strict) {
     result = result.replace(/[^a-zA-Z0-9]+/g, separator);

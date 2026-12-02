@@ -262,7 +262,13 @@ export function maskEmail(email: string): string {
   const local = email.slice(0, atIndex);
   const domain = email.slice(atIndex);
   
-  const maskedLocal = mask(local, { unmaskedStart: 1, unmaskedEnd: 1 });
+  // Keep the first and last character only when at least one character is masked
+  // in between; shorter local parts would otherwise be returned in full.
+  const length = Array.from(local).length;
+  const maskedLocal = mask(local, {
+    unmaskedStart: length > 1 ? 1 : 0,
+    unmaskedEnd: length > 2 ? 1 : 0
+  });
   return maskedLocal + domain;
 }
 
