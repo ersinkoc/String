@@ -19,7 +19,7 @@ A comprehensive, high-performance string utility library with zero dependencies.
 - 🌍 **Unicode Aware** - Grapheme-aware reverse/truncate/chars, emoji-safe trim/pad/mask, non-ASCII letters kept in case conversion
 - 📝 **Complete TypeScript Support** - Full type definitions and IntelliSense
 - 🔄 **Dual Module Format** - CommonJS and ESM support for all environments
-- ✅ **Well Tested** - 650 tests with enforced coverage thresholds (~99.8% lines)
+- ✅ **Well Tested** - Coverage thresholds enforced on every check (at least 99.5% of lines and 95.5% of branches), and every README example runs as a test
 - 🎯 **Tree-Shakeable** - Import only what you need, optimized bundle size
 - ⚡ **High Performance** - Optimized algorithms including Boyer-Moore string search
 - 🛡️ **Security Features** - Built-in masking, encoding, and sanitization utilities

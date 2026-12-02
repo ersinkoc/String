@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fails when a block changes without the test. Blocks that used functions they did not
   import now import them: `hash` in *Advanced Features*, `chain` in *TypeScript Support*,
   and the *Options and Configuration* and *Unicode Support* blocks gained their import lines.
+- The README feature list no longer quotes a test count, which went stale (it said 650);
+  it states the enforced coverage thresholds instead.
 
 ## [1.3.0] - 2026-12-02
 
