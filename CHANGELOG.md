@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- **README examples are now tested.** `tests/readme/readme-examples.test.ts` runs every
+  TypeScript block of the README and checks the results its comments claim; a drift guard
+  fails when a block changes without the test. Blocks that used functions they did not
+  import now import them: `hash` in *Advanced Features*, `chain` in *TypeScript Support*,
+  and the *Options and Configuration* and *Unicode Support* blocks gained their import lines.
+
 ## [1.3.0] - 2026-12-02
 
 ### Fixed

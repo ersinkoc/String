@@ -162,7 +162,7 @@ decodeHtml('&lt;div&gt;Hello&lt;/div&gt;'); // '<div>Hello</div>'
 ### Advanced Features
 
 ```typescript
-import { similarity, fuzzyMatch, soundsLike, findPatterns, extractEmails, random, mask, toTable, boxify, progressBar } from '@oxog/string';
+import { similarity, fuzzyMatch, soundsLike, findPatterns, extractEmails, random, hash, mask, toTable, boxify, progressBar } from '@oxog/string';
 
 similarity('hello', 'helo');           // 0.8 (similarity score)
 fuzzyMatch('hello', 'helo', 0.7);      // true
@@ -207,16 +207,18 @@ if (customMethod) {
 Many functions accept options objects for customization:
 
 ```typescript
+import { isUrl, truncate, slugify, random } from '@oxog/string';
+
 // URL validation options
-isUrl('example.com', { 
+isUrl('example.com', {
   requireProtocol: false,
-  allowUnderscore: true 
+  allowUnderscore: true
 });
 
 // Truncation options
-truncate('hello world', 8, { 
-  suffix: '…', 
-  preserveWords: true 
+truncate('hello world', 8, {
+  suffix: '…',
+  preserveWords: true
 });
 
 // Slugify options
@@ -247,6 +249,8 @@ surrogates. Lengths passed to `truncate` and `pad` are UTF-16 code units, as in
 code points, so an emoji counts as one character (`similarity('😀a', '😀b')` is `0.5`).
 
 ```typescript
+import { reverse, chars, truncate, slugify } from '@oxog/string';
+
 reverse('🚀🌍');           // '🌍🚀'
 chars('👨‍👩‍👧‍👦');            // ['👨‍👩‍👧‍👦'] (single grapheme cluster)
 truncate('😀😀😀😀', 4, { suffix: '…' }); // '😀…'
@@ -272,6 +276,7 @@ are removed rather than transliterated.
 Full TypeScript definitions are included:
 
 ```typescript
+import { chain } from '@oxog/string';
 import type { TruncateOptions, SlugifyOptions, ChainableString } from '@oxog/string';
 
 const options: TruncateOptions = {

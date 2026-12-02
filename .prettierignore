@@ -20,6 +20,8 @@ examples/
 **/fixtures/
 test-fixtures/
 .temp_files/
+# README examples are copied verbatim (see the drift guard in the test)
+tests/readme/
 
 # Managed by oxog-standard: copied verbatim, never reformatted
 eslint.base.mjs
