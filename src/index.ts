@@ -28,7 +28,14 @@ import * as Analysis from './core/analysis';
 import * as Manipulation from './core/manipulation';
 import * as Encoding from './core/encoding';
 import * as Advanced from './core/advanced';
-import type { ChainableString, PadType, TruncateOptions, WrapOptions, SlugifyOptions, MaskOptions } from './types';
+import type {
+  ChainableString,
+  PadType,
+  TruncateOptions,
+  WrapOptions,
+  SlugifyOptions,
+  MaskOptions,
+} from './types';
 import { StringCoreImpl } from './plugins/plugin-interface';
 
 // Chainable API
@@ -283,5 +290,5 @@ export default {
   ...Advanced,
   Str,
   chain,
-  core
+  core,
 };

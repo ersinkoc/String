@@ -7,20 +7,20 @@ console.log('Running @oxog/string benchmarks...\n');
 // Benchmark helper
 function benchmark(name, fn, iterations = 10000) {
   console.log(`\n--- ${name} ---`);
-  
+
   // Warm up
   for (let i = 0; i < 100; i++) fn();
-  
+
   const start = process.hrtime.bigint();
   for (let i = 0; i < iterations; i++) {
     fn();
   }
   const end = process.hrtime.bigint();
-  
+
   const totalTime = Number(end - start) / 1000000; // ms
   const avgTime = totalTime / iterations;
   const opsPerSec = Math.round(iterations / (totalTime / 1000));
-  
+
   console.log(`Total time: ${totalTime.toFixed(2)}ms`);
   console.log(`Average time: ${avgTime.toFixed(4)}ms per operation`);
   console.log(`Operations per second: ${opsPerSec.toLocaleString()}`);

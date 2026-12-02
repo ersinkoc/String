@@ -60,8 +60,25 @@ export function toConstantCase(str: string): string {
 }
 
 const MINOR_WORDS = new Set([
-  'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'if', 'in', 'nor', 'of',
-  'on', 'or', 'so', 'the', 'to', 'up', 'yet'
+  'a',
+  'an',
+  'and',
+  'as',
+  'at',
+  'but',
+  'by',
+  'for',
+  'if',
+  'in',
+  'nor',
+  'of',
+  'on',
+  'or',
+  'so',
+  'the',
+  'to',
+  'up',
+  'yet',
 ]);
 
 export function toTitleCase(str: string, locale?: string): string {
@@ -77,13 +94,15 @@ export function toTitleCase(str: string, locale?: string): string {
   const first = wordIndexes[0];
   const last = wordIndexes[wordIndexes.length - 1];
 
-  return parts.map((part, index) => {
-    if (!part || /^\s+$/.test(part)) return part;
-    if (index === first || index === last || !MINOR_WORDS.has(part)) {
-      return capitalizeWord(part, locale);
-    }
-    return part;
-  }).join('');
+  return parts
+    .map((part, index) => {
+      if (!part || /^\s+$/.test(part)) return part;
+      if (index === first || index === last || !MINOR_WORDS.has(part)) {
+        return capitalizeWord(part, locale);
+      }
+      return part;
+    })
+    .join('');
 }
 
 export function toSentenceCase(str: string): string {

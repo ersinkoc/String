@@ -1,6 +1,6 @@
 /** Code points of `str`, so an emoji or other astral character counts as one character. */
 function codePointsOf(str: string): number[] {
-  return Array.from(str, char => char.codePointAt(0)!);
+  return Array.from(str, (char) => char.codePointAt(0)!);
 }
 
 /**
@@ -27,11 +27,7 @@ export function levenshteinDistance(str1: string, str2: string): number {
     const code = a[i - 1];
     for (let j = 1; j <= len2; j++) {
       const cost = code === b[j - 1] ? 0 : 1;
-      current[j] = Math.min(
-        previous[j]! + 1,
-        current[j - 1]! + 1,
-        previous[j - 1]! + cost
-      );
+      current[j] = Math.min(previous[j]! + 1, current[j - 1]! + 1, previous[j - 1]! + cost);
     }
     [previous, current] = [current, previous];
   }
@@ -86,12 +82,12 @@ export function jaroDistance(first: string, second: string): number {
 export function cosineDistance(str1: string, str2: string): number {
   const vec1 = getCharacterBigrams(str1);
   const vec2 = getCharacterBigrams(str2);
-  
-  const intersection = new Set([...vec1].filter(x => vec2.has(x)));
+
+  const intersection = new Set([...vec1].filter((x) => vec2.has(x)));
   const union = new Set([...vec1, ...vec2]);
-  
+
   if (union.size === 0) return 1;
-  
+
   return intersection.size / Math.sqrt(vec1.size * vec2.size);
 }
 
@@ -117,16 +113,32 @@ function getCharacterBigrams(input: string): Set<string> {
  * letter); vowels (and Y) separate them. Accents are removed and non-letters ignored.
  */
 export function soundex(str: string): string {
-  const word = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+  const word = str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/[^A-Z]/g, '');
   const firstLetter = word[0] || '';
 
   const mapping: Record<string, string> = {
-    'B': '1', 'F': '1', 'P': '1', 'V': '1',
-    'C': '2', 'G': '2', 'J': '2', 'K': '2', 'Q': '2', 'S': '2', 'X': '2', 'Z': '2',
-    'D': '3', 'T': '3',
-    'L': '4',
-    'M': '5', 'N': '5',
-    'R': '6'
+    B: '1',
+    F: '1',
+    P: '1',
+    V: '1',
+    C: '2',
+    G: '2',
+    J: '2',
+    K: '2',
+    Q: '2',
+    S: '2',
+    X: '2',
+    Z: '2',
+    D: '3',
+    T: '3',
+    L: '4',
+    M: '5',
+    N: '5',
+    R: '6',
   };
 
   let code = firstLetter;
@@ -155,7 +167,13 @@ export function metaphone(str: string): string {
   let i = 0;
 
   if (word.length >= 2) {
-    if (word.startsWith('KN') || word.startsWith('GN') || word.startsWith('PN') || word.startsWith('AE') || word.startsWith('WR')) {
+    if (
+      word.startsWith('KN') ||
+      word.startsWith('GN') ||
+      word.startsWith('PN') ||
+      word.startsWith('AE') ||
+      word.startsWith('WR')
+    ) {
       i = 1;
     }
   }
@@ -191,7 +209,11 @@ export function metaphone(str: string): string {
         break;
       case 'D':
         // BUG #9 FIX: Add bounds checking for array access
-        if (next === 'G' && i + 2 < word.length && (word[i + 2] === 'E' || word[i + 2] === 'I' || word[i + 2] === 'Y')) {
+        if (
+          next === 'G' &&
+          i + 2 < word.length &&
+          (word[i + 2] === 'E' || word[i + 2] === 'I' || word[i + 2] === 'Y')
+        ) {
           metaphone += 'J';
           i += 2;
         } else {
@@ -250,7 +272,10 @@ export function metaphone(str: string): string {
         break;
       case 'S':
         // BUG #9 FIX: Add bounds checking for array access
-        if (next === 'H' || (next === 'I' && i + 2 < word.length && (word[i + 2] === 'O' || word[i + 2] === 'A'))) {
+        if (
+          next === 'H' ||
+          (next === 'I' && i + 2 < word.length && (word[i + 2] === 'O' || word[i + 2] === 'A'))
+        ) {
           metaphone += 'X';
           if (next === 'H') i++;
         } else {
@@ -261,8 +286,12 @@ export function metaphone(str: string): string {
         if (next === 'H') {
           metaphone += '0';
           i++;
-        // BUG #9 FIX: Add bounds checking for array access
-        } else if (next === 'I' && i + 2 < word.length && (word[i + 2] === 'O' || word[i + 2] === 'A')) {
+          // BUG #9 FIX: Add bounds checking for array access
+        } else if (
+          next === 'I' &&
+          i + 2 < word.length &&
+          (word[i + 2] === 'O' || word[i + 2] === 'A')
+        ) {
           metaphone += 'X';
         } else {
           metaphone += 'T';
@@ -327,10 +356,10 @@ export function boyerMooreSearch(text: string, pattern: string): number[] {
 
 function buildBadCharTable(pattern: string): Map<string, number> {
   const table = new Map<string, number>();
-  
+
   for (let i = 0; i < pattern.length; i++) {
     table.set(pattern[i]!, i);
   }
-  
+
   return table;
 }

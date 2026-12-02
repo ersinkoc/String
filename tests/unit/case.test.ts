@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { toCamelCase, toPascalCase, toSnakeCase, toKebabCase, toConstantCase, toTitleCase, toSentenceCase } from '../../src/core/case';
+import {
+  toCamelCase,
+  toPascalCase,
+  toSnakeCase,
+  toKebabCase,
+  toConstantCase,
+  toTitleCase,
+  toSentenceCase,
+} from '../../src/core/case';
 
 describe('Case transformations', () => {
   describe('toCamelCase', () => {

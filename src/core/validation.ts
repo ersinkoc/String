@@ -5,7 +5,8 @@ export function isEmail(str: string): boolean {
   // - Consecutive dots (..)
   // - Leading/trailing dots in local part
   // - Invalid characters
-  const emailRegex = /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/;
+  const emailRegex =
+    /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/;
   return emailRegex.test(str);
 }
 
@@ -14,7 +15,7 @@ export function isUrl(str: string, options: UrlOptions = {}): boolean {
     requireProtocol = false,
     allowUnderscore = false,
     allowTrailingDot = false,
-    allowProtocols = ['http', 'https', 'ftp']
+    allowProtocols = ['http', 'https', 'ftp'],
   } = options;
 
   if (!str || typeof str !== 'string') {
@@ -67,7 +68,9 @@ export function isUrl(str: string, options: UrlOptions = {}): boolean {
         // - Must have at least one dot and valid TLD
         const hostname = testUrl.hostname;
         if (
-          !/^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/.test(hostname) ||
+          !/^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/.test(
+            hostname
+          ) ||
           hostname.includes('..') ||
           hostname.startsWith('-') ||
           hostname.endsWith('-')
@@ -89,14 +92,15 @@ export function isUuid(str: string, version?: number): boolean {
     2: /^[0-9a-f]{8}-[0-9a-f]{4}-2[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     3: /^[0-9a-f]{8}-[0-9a-f]{4}-3[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     4: /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-    5: /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    5: /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
   };
 
   if (version && uuidRegexes[version as keyof typeof uuidRegexes]) {
     return uuidRegexes[version as keyof typeof uuidRegexes].test(str);
   }
 
-  const generalUuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const generalUuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   return generalUuidRegex.test(str);
 }
 
@@ -109,7 +113,7 @@ export function isBase64(str: string): boolean {
   if (!str || str.length % 4 !== 0) {
     return false;
   }
-  
+
   const base64Regex = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
   return base64Regex.test(str);
 }
@@ -135,12 +139,12 @@ export function isAlpha(str: string, locale?: string): boolean {
 
   if (locale) {
     const localeRegexes: Record<string, RegExp> = {
-      'en': /^[a-zA-Z]+$/,
-      'es': /^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]+$/,
-      'fr': /^[a-zA-ZàâäéèêëïîôöùûüÿçÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ]+$/,
-      'de': /^[a-zA-ZäöüßÄÖÜ]+$/,
-      'it': /^[a-zA-ZàèéìíîòóùúÀÈÉÌÍÎÒÓÙÚ]+$/,
-      'pt': /^[a-zA-ZáàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]+$/
+      en: /^[a-zA-Z]+$/,
+      es: /^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]+$/,
+      fr: /^[a-zA-ZàâäéèêëïîôöùûüÿçÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ]+$/,
+      de: /^[a-zA-ZäöüßÄÖÜ]+$/,
+      it: /^[a-zA-ZàèéìíîòóùúÀÈÉÌÍÎÒÓÙÚ]+$/,
+      pt: /^[a-zA-ZáàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]+$/,
     };
 
     const regex = localeRegexes[locale];
@@ -158,12 +162,12 @@ export function isAlphanumeric(str: string, locale?: string): boolean {
 
   if (locale) {
     const localeRegexes: Record<string, RegExp> = {
-      'en': /^[a-zA-Z0-9]+$/,
-      'es': /^[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ]+$/,
-      'fr': /^[a-zA-Z0-9àâäéèêëïîôöùûüÿçÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ]+$/,
-      'de': /^[a-zA-Z0-9äöüßÄÖÜ]+$/,
-      'it': /^[a-zA-Z0-9àèéìíîòóùúÀÈÉÌÍÎÒÓÙÚ]+$/,
-      'pt': /^[a-zA-Z0-9áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]+$/
+      en: /^[a-zA-Z0-9]+$/,
+      es: /^[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ]+$/,
+      fr: /^[a-zA-Z0-9àâäéèêëïîôöùûüÿçÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ]+$/,
+      de: /^[a-zA-Z0-9äöüßÄÖÜ]+$/,
+      it: /^[a-zA-Z0-9àèéìíîòóùúÀÈÉÌÍÎÒÓÙÚ]+$/,
+      pt: /^[a-zA-Z0-9áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]+$/,
     };
 
     const regex = localeRegexes[locale];

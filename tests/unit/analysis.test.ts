@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { 
-  contains, 
-  count, 
-  indexOfAll, 
-  words, 
-  chars, 
-  codePoints, 
-  graphemes 
+import {
+  contains,
+  count,
+  indexOfAll,
+  words,
+  chars,
+  codePoints,
+  graphemes,
 } from '../../src/core/analysis';
 
 describe('Analysis functions', () => {

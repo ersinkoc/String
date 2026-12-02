@@ -108,9 +108,11 @@ export function stripHtml(str: string): string {
       '&nbsp;': ' ',
       '&copy;': '©',
       '&reg;': '®',
-      '&trade;': '™'
+      '&trade;': '™',
     };
-    return Object.prototype.hasOwnProperty.call(htmlEntities, entity) ? htmlEntities[entity]! : entity;
+    return Object.prototype.hasOwnProperty.call(htmlEntities, entity)
+      ? htmlEntities[entity]!
+      : entity;
   });
 }
 

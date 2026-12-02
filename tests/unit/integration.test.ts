@@ -5,15 +5,15 @@ describe('Integration Tests', () => {
   describe('Cross-module functionality', () => {
     it('should work seamlessly across different modules', () => {
       const input = '  <h1>Hello, Café & Restaurant!</h1>  ';
-      
+
       // Chain multiple operations from different modules
       const result = chain(input)
-        .stripHtml()           // cleaning
-        .trim()               // cleaning
-        .removeAccents()      // cleaning
-        .slugify()            // manipulation
+        .stripHtml() // cleaning
+        .trim() // cleaning
+        .removeAccents() // cleaning
+        .slugify() // manipulation
         .value();
-      
+
       expect(result).toBe('hello-cafe-restaurant');
     });
 
@@ -27,11 +27,7 @@ describe('Integration Tests', () => {
       `;
 
       // Step 1: Security and cleaning
-      const cleaned = chain(userInput)
-        .stripHtml()
-        .trim()
-        .normalizeWhitespace()
-        .value();
+      const cleaned = chain(userInput).stripHtml().trim().normalizeWhitespace().value();
 
       // Step 2: Extract information
       const emails = Str.extractEmails(cleaned);
@@ -44,7 +40,7 @@ describe('Integration Tests', () => {
         readingTime: Math.ceil(words.length / 200),
         hasEmails: emails.length > 0,
         hasUrls: urls.length > 0,
-        sentiment: cleaned.includes('Welcome') ? 'positive' : 'neutral'
+        sentiment: cleaned.includes('Welcome') ? 'positive' : 'neutral',
       };
 
       // Step 4: Create summary
@@ -63,10 +59,10 @@ describe('Integration Tests', () => {
       const multilingualContent = {
         en: 'Hello, World! How are you today?',
         es: 'Hola, Mundo! ¿Cómo estás hoy?',
-        fr: 'Bonjour, Monde! Comment ça va aujourd\'hui?',
+        fr: "Bonjour, Monde! Comment ça va aujourd'hui?",
         de: 'Hallo, Welt! Wie geht es dir heute?',
         ja: 'こんにちは、世界！今日はいかがですか？',
-        ar: 'مرحبا بالعالم! كيف حالك اليوم؟'
+        ar: 'مرحبا بالعالم! كيف حالك اليوم؟',
       };
 
       Object.values(multilingualContent).forEach((text) => {
@@ -78,7 +74,7 @@ describe('Integration Tests', () => {
           wordCount: Str.words(text).length,
           charCount: text.length,
           reversed: Str.reverse(text),
-          similarity: Str.similarity(text, multilingualContent.en)
+          similarity: Str.similarity(text, multilingualContent.en),
         };
 
         expect(processed.cleaned).toBeTruthy();
@@ -95,13 +91,13 @@ describe('Integration Tests', () => {
   describe('API consistency', () => {
     it('should produce consistent results across all API styles', () => {
       const testString = '  Hello, World!  ';
-      
+
       // Functional API
       const functional = Str.toCamelCase(Str.trim(testString));
-      
+
       // Chainable API
       const chainable = chain(testString).trim().toCamelCase().value();
-      
+
       // Static class API (same as functional)
       const staticClass = Str.toCamelCase(Str.trim(testString));
 
@@ -118,24 +114,29 @@ describe('Integration Tests', () => {
         'HelloWorld',
         'HELLO WORLD',
         'hello   world',
-        '  hello world  '
+        '  hello world  ',
       ];
 
-      testCases.forEach(testCase => {
+      testCases.forEach((testCase) => {
         // Test that all APIs produce the same results
         const operations = [
           'toCamelCase',
-          'toPascalCase', 
+          'toPascalCase',
           'toSnakeCase',
           'toKebabCase',
-          'toConstantCase'
+          'toConstantCase',
         ];
 
-        operations.forEach(operation => {
-          const functional = (Str as unknown as Record<string, (s: string) => string>)[operation]!(Str.trim(testCase));
-          const trimmed = chain(testCase).trim() as unknown as Record<string, () => { value(): string }>;
+        operations.forEach((operation) => {
+          const functional = (Str as unknown as Record<string, (s: string) => string>)[operation]!(
+            Str.trim(testCase)
+          );
+          const trimmed = chain(testCase).trim() as unknown as Record<
+            string,
+            () => { value(): string }
+          >;
           const chainable = trimmed[operation]!().value();
-          
+
           expect(functional).toBe(chainable);
         });
       });
@@ -145,19 +146,19 @@ describe('Integration Tests', () => {
   describe('Performance under load', () => {
     it('should handle large strings efficiently', () => {
       const largeString = 'Hello World! '.repeat(10000); // ~130KB string
-      
+
       const startTime = performance.now();
-      
+
       const result = chain(largeString)
         .trim()
         .normalizeWhitespace()
         .toCamelCase()
         .truncate(1000)
         .value();
-      
+
       const endTime = performance.now();
       const executionTime = endTime - startTime;
-      
+
       expect(result).toBeTruthy();
       expect(result.length).toBeLessThanOrEqual(1003); // 1000 + '...'
       expect(executionTime).toBeLessThan(1000); // Should complete in <1 second
@@ -165,22 +166,18 @@ describe('Integration Tests', () => {
 
     it('should handle many small operations efficiently', () => {
       const testStrings = Array.from({ length: 1000 }, (_, i) => `test string ${i}`);
-      
+
       const startTime = performance.now();
-      
-      const results = testStrings.map(str => 
-        chain(str)
-          .toCamelCase()
-          .reverse()
-          .slugify()
-          .value()
+
+      const results = testStrings.map((str) =>
+        chain(str).toCamelCase().reverse().slugify().value()
       );
-      
+
       const endTime = performance.now();
       const executionTime = endTime - startTime;
-      
+
       expect(results).toHaveLength(1000);
-      expect(results.every(r => typeof r === 'string')).toBe(true);
+      expect(results.every((r) => typeof r === 'string')).toBe(true);
       expect(executionTime).toBeLessThan(1000); // Should complete in <1 second
     });
   });
@@ -200,15 +197,15 @@ describe('Integration Tests', () => {
             .trim()
             .toTitleCase()
             .value()
-            .replace(/\b(Inc|Corp|LLC|Ltd)\b/gi, match => match.toUpperCase());
+            .replace(/\b(Inc|Corp|LLC|Ltd)\b/gi, (match) => match.toUpperCase());
         });
       });
 
       core.use(testPlugin);
-      
+
       const processBusinessText = core.getExtension('processBusinessText');
       expect(processBusinessText).toBeTruthy();
-      
+
       if (processBusinessText) {
         const result = processBusinessText('  acme corp  ');
         expect(result).toBe('Acme CORP');
@@ -251,10 +248,10 @@ describe('Integration Tests', () => {
         0 as any,
         false as any,
         {} as any,
-        [] as any
+        [] as any,
       ];
 
-      edgeCases.forEach(edgeCase => {
+      edgeCases.forEach((edgeCase) => {
         expect(() => {
           // These should not throw errors
           Str.toCamelCase(edgeCase);
@@ -273,10 +270,10 @@ describe('Integration Tests', () => {
         'a'.repeat(100000), // Very long string
         'email@'.repeat(1000), // Malformed repeated pattern
         '\uFEFF\u200B\u200C\u200D', // Zero-width characters
-        '💩'.repeat(1000) // Emoji repetition
+        '💩'.repeat(1000), // Emoji repetition
       ];
 
-      malformedInputs.forEach(input => {
+      malformedInputs.forEach((input) => {
         expect(() => {
           const result = chain(input)
             .trim()
@@ -285,7 +282,7 @@ describe('Integration Tests', () => {
             .normalizeWhitespace()
             .slugify()
             .value();
-          
+
           expect(typeof result).toBe('string');
         }).not.toThrow();
       });
@@ -310,29 +307,31 @@ describe('Integration Tests', () => {
         firstName: '  john  ',
         lastName: '  doe  ',
         website: 'example.com',
-        phone: '+1 (555) 123-4567'
+        phone: '+1 (555) 123-4567',
       };
 
       // Validation workflow
       const validation = {
         email: {
           cleaned: Str.trim(formData.email.toLowerCase()),
-          isValid: Str.isEmail(Str.trim(formData.email))
+          isValid: Str.isEmail(Str.trim(formData.email)),
         },
         passwords: {
           match: formData.password === formData.confirmPassword,
-          strength: formData.password.length >= 8
+          strength: formData.password.length >= 8,
         },
         name: {
-          formatted: Str.toTitleCase(`${Str.trim(formData.firstName)} ${Str.trim(formData.lastName)}`)
+          formatted: Str.toTitleCase(
+            `${Str.trim(formData.firstName)} ${Str.trim(formData.lastName)}`
+          ),
         },
         website: {
-          isValid: Str.isUrl(formData.website, { requireProtocol: false })
+          isValid: Str.isUrl(formData.website, { requireProtocol: false }),
         },
         phone: {
           cleaned: formData.phone.replace(/\D/g, ''),
-          isValid: formData.phone.replace(/\D/g, '').length === 11
-        }
+          isValid: formData.phone.replace(/\D/g, '').length === 11,
+        },
       };
 
       expect(validation.email.cleaned).toBe('user@example.com');
@@ -355,14 +354,14 @@ describe('Integration Tests', () => {
           <script>alert('This should be removed');</script>
           <p>Visit our website at https://webdev.com for tutorials.</p>
         `,
-        tags: ['  web development  ', '  JavaScript  ', '  react  ']
+        tags: ['  web development  ', '  JavaScript  ', '  react  '],
       };
 
       // Process article
       const processed = {
         title: {
           cleaned: Str.trim(article.title),
-          slug: Str.slugify(article.title)
+          slug: Str.slugify(article.title),
         },
         content: {
           sanitized: Str.stripHtml(article.content),
@@ -370,12 +369,12 @@ describe('Integration Tests', () => {
           excerpt: Str.truncate(Str.stripHtml(article.content), 150, { preserveWords: true }),
           emails: Str.extractEmails(article.content),
           urls: Str.extractUrls(article.content),
-          wordCount: Str.words(Str.stripHtml(article.content)).length
+          wordCount: Str.words(Str.stripHtml(article.content)).length,
         },
         tags: {
-          normalized: article.tags.map(tag => Str.slugify(Str.trim(tag))),
-          formatted: article.tags.map(tag => Str.toTitleCase(Str.trim(tag)))
-        }
+          normalized: article.tags.map((tag) => Str.slugify(Str.trim(tag))),
+          formatted: article.tags.map((tag) => Str.toTitleCase(Str.trim(tag))),
+        },
       };
 
       expect(processed.title.cleaned).toBe('How to Build Amazing Web Applications!');

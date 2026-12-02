@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { 
+import {
   boyerMooreSearch,
   levenshteinDistance,
   jaroDistance,
   cosineDistance,
   soundex,
-  metaphone 
+  metaphone,
 } from '../../src/utils/algorithms';
 
 describe('Algorithm functions', () => {
@@ -204,7 +204,7 @@ describe('Algorithm functions', () => {
 
     it('should ignore non-alphabetic characters', () => {
       expect(soundex('Smith-Jones')).toBe(soundex('SmithJones'));
-      expect(soundex('O\'Connor')).toBe(soundex('OConnor'));
+      expect(soundex("O'Connor")).toBe(soundex('OConnor'));
     });
 
     it('should handle vowels correctly', () => {

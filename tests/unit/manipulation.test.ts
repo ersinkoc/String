@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { reverse, shuffle, repeat, truncate, pad, wrap, slugify } from '../../src/core/manipulation';
+import {
+  reverse,
+  shuffle,
+  repeat,
+  truncate,
+  pad,
+  wrap,
+  slugify,
+} from '../../src/core/manipulation';
 
 describe('Manipulation functions', () => {
   describe('reverse', () => {
@@ -25,7 +33,7 @@ describe('Manipulation functions', () => {
     it('should shuffle string characters', () => {
       const original = 'hello';
       const shuffled = shuffle(original);
-      
+
       expect(shuffled).toHaveLength(original.length);
       expect(shuffled.split('').sort()).toEqual(original.split('').sort());
     });
@@ -149,7 +157,7 @@ describe('Manipulation functions', () => {
     it('should add indent when specified', () => {
       const result = wrap('hello world', 10, { indent: '  ' });
       const lines = result.split('\n');
-      lines.forEach(line => {
+      lines.forEach((line) => {
         expect(line.startsWith('  ')).toBe(true);
       });
     });
@@ -158,7 +166,7 @@ describe('Manipulation functions', () => {
       const result = wrap('supercalifragilisticexpialidocious', 10, { cut: true });
       const lines = result.split('\n');
       expect(lines).toHaveLength(4); // Word should be broken into multiple lines
-      lines.forEach(line => {
+      lines.forEach((line) => {
         expect(line.length).toBeLessThanOrEqual(10);
       });
     });

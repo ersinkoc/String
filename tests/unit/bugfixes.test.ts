@@ -19,7 +19,7 @@ import {
   wrap,
   slugify,
   encodeBase64,
-  decodeBase64
+  decodeBase64,
 } from '../../src';
 
 describe('Bug Fixes - CRITICAL Severity', () => {
@@ -78,7 +78,7 @@ describe('Bug Fixes - CRITICAL Severity', () => {
         excludeSimilar: true,
         uppercase: true,
         lowercase: true,
-        numbers: true
+        numbers: true,
       });
       expect(result).toHaveLength(20);
       // Should not contain similar chars like O, 0, I, l, 1
@@ -116,9 +116,15 @@ describe('Bug Fixes - HIGH Severity', () => {
 
   describe('BUG-004: Invalid hex string handling', () => {
     it('should throw error for invalid hex characters', () => {
-      expect(() => decodeHex('XY')).toThrow('Invalid hex string: contains non-hexadecimal characters');
-      expect(() => decodeHex('GG')).toThrow('Invalid hex string: contains non-hexadecimal characters');
-      expect(() => decodeHex('41XY42')).toThrow('Invalid hex string: contains non-hexadecimal characters');
+      expect(() => decodeHex('XY')).toThrow(
+        'Invalid hex string: contains non-hexadecimal characters'
+      );
+      expect(() => decodeHex('GG')).toThrow(
+        'Invalid hex string: contains non-hexadecimal characters'
+      );
+      expect(() => decodeHex('41XY42')).toThrow(
+        'Invalid hex string: contains non-hexadecimal characters'
+      );
     });
 
     it('should throw error for invalid hex string length', () => {
@@ -163,10 +169,10 @@ describe('Bug Fixes - HIGH Severity', () => {
         'Hello, World!',
         'Unicode: ñ, é, ü, ☺',
         'Special chars: <>&"\'',
-        'Emoji: 😀🎉🚀'
+        'Emoji: 😀🎉🚀',
       ];
 
-      testStrings.forEach(str => {
+      testStrings.forEach((str) => {
         const encoded = encodeBase64(str);
         const decoded = decodeBase64(encoded);
         expect(decoded).toBe(str);
@@ -209,7 +215,7 @@ describe('Bug Fixes - MEDIUM Severity', () => {
       const table = toTable([
         ['Name', 'Age', 'Active'],
         ['Alice', 25 as any, true as any],
-        ['Bob', 30 as any, false as any]
+        ['Bob', 30 as any, false as any],
       ]);
       expect(table).toContain('Alice');
       expect(table).toContain('25');
@@ -220,7 +226,7 @@ describe('Bug Fixes - MEDIUM Severity', () => {
       const table = toTable([
         ['A', 'B'],
         ['x', null as any],
-        [undefined as any, 'y']
+        [undefined as any, 'y'],
       ]);
       expect(table).toContain('null');
       expect(table).toContain('undefined');
@@ -229,7 +235,7 @@ describe('Bug Fixes - MEDIUM Severity', () => {
     it('should handle sparse arrays without NaN widths', () => {
       const table = toTable([
         ['a', 'b', 'c'],
-        ['x']  // Shorter row
+        ['x'], // Shorter row
       ]);
       expect(table).not.toContain('NaN');
       expect(typeof table).toBe('string');
@@ -328,7 +334,7 @@ describe('Bug Fixes - LOW Severity', () => {
   });
 });
 
-describe('Regression Tests - Ensure fixes don\'t break existing functionality', () => {
+describe("Regression Tests - Ensure fixes don't break existing functionality", () => {
   it('random() should still work without secure option', () => {
     const result = random(10);
     expect(result).toHaveLength(10);
@@ -361,7 +367,7 @@ describe('Regression Tests - Ensure fixes don\'t break existing functionality', 
     const table = toTable([
       ['Name', 'Age'],
       ['Alice', '25'],
-      ['Bob', '30']
+      ['Bob', '30'],
     ]);
     expect(table).toContain('Name');
     expect(table).toContain('Alice');

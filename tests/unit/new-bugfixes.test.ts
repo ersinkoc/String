@@ -6,8 +6,14 @@ import { describe, test, expect, vi } from 'vitest';
  */
 
 import {
-  mask, maskEmail, random, findPatterns, generatePronounceable, generateFromPattern,
-  toTable, hash
+  mask,
+  maskEmail,
+  random,
+  findPatterns,
+  generatePronounceable,
+  generateFromPattern,
+  toTable,
+  hash,
 } from '../../src/core/advanced';
 import { isNumeric } from '../../src/core/validation';
 import { jaroDistance, cosineDistance, metaphone } from '../../src/utils/algorithms';
@@ -212,7 +218,11 @@ describe('New Bug Fixes - MEDIUM Severity', () => {
     });
 
     test('should work with normal-sized data', () => {
-      const data = [['Name', 'Age'], ['John', '30'], ['Jane', '25']];
+      const data = [
+        ['Name', 'Age'],
+        ['John', '30'],
+        ['Jane', '25'],
+      ];
       const result = toTable(data);
       expect(result).toContain('Name');
       expect(result).toContain('John');

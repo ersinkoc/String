@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { 
-  encodeBase64, 
-  decodeBase64, 
-  encodeHex, 
-  decodeHex, 
-  encodeHtml, 
-  decodeHtml, 
-  encodeUri, 
-  decodeUri 
+import {
+  encodeBase64,
+  decodeBase64,
+  encodeHex,
+  decodeHex,
+  encodeHtml,
+  decodeHtml,
+  encodeUri,
+  decodeUri,
 } from '../../src/core/encoding';
 
 describe('Encoding functions', () => {
@@ -119,7 +119,7 @@ describe('Encoding functions', () => {
     });
 
     it('should handle all special characters', () => {
-      expect(encodeHtml('<>&"\'/\'')).toBe('&lt;&gt;&amp;&quot;&#x27;&#x2F;&#x27;');
+      expect(encodeHtml("<>&\"'/'")).toBe('&lt;&gt;&amp;&quot;&#x27;&#x2F;&#x27;');
     });
 
     it('should handle empty string', () => {
@@ -217,19 +217,19 @@ describe('Encoding functions', () => {
         'café résumé naïve',
         '<script>alert("xss")</script>',
         'Special chars: !@#$%^&*()_+-=[]{}|;:,.<>?',
-        'Unicode: αβγδε 中文 العربية עברית'
+        'Unicode: αβγδε 中文 العربية עברית',
       ];
 
-      testStrings.forEach(original => {
+      testStrings.forEach((original) => {
         // Base64 round trip
         expect(decodeBase64(encodeBase64(original))).toBe(original);
-        
+
         // Hex round trip
         expect(decodeHex(encodeHex(original))).toBe(original);
-        
+
         // HTML round trip
         expect(decodeHtml(encodeHtml(original))).toBe(original);
-        
+
         // URI round trip
         expect(decodeUri(encodeUri(original))).toBe(original);
       });
@@ -237,8 +237,8 @@ describe('Encoding functions', () => {
 
     it('should handle edge cases', () => {
       const edgeCases = ['', ' ', '\n', '\t', '\r', '\0'];
-      
-      edgeCases.forEach(str => {
+
+      edgeCases.forEach((str) => {
         expect(() => {
           encodeBase64(str);
           encodeHex(str);
@@ -272,7 +272,7 @@ describe('Encoding functions', () => {
       // Re-import to get the functions without Buffer/btoa
       vi.resetModules();
       const { encodeBase64, decodeBase64 } = await import('../../src/core/encoding');
-      
+
       const encoded = encodeBase64('hello');
       expect(encoded).toBeTruthy(); // Just check it produces some output
       // Note: Pure JS implementation may not be perfect round-trip
@@ -284,7 +284,7 @@ describe('Encoding functions', () => {
     it('should handle invalid base64 in pure JavaScript implementation', async () => {
       vi.resetModules();
       const { decodeBase64 } = await import('../../src/core/encoding');
-      
+
       // Invalid base64 should return empty string or handle gracefully
       expect(() => decodeBase64('invalid!')).not.toThrow();
     });
@@ -292,28 +292,28 @@ describe('Encoding functions', () => {
     it('should use btoa when Buffer unavailable but btoa available', async () => {
       // Restore btoa but keep Buffer deleted
       (global as any).btoa = originalBtoa;
-      
+
       vi.resetModules();
       const { encodeBase64 } = await import('../../src/core/encoding');
-      
+
       const result = encodeBase64('café');
       expect(typeof result).toBe('string');
       expect(result.length).toBeGreaterThan(0);
-      
+
       delete (global as any).btoa; // Clean up for next test
     });
 
     it('should use atob when Buffer unavailable but atob available', async () => {
       // Restore atob but keep Buffer deleted
       (global as any).atob = originalAtob;
-      
+
       vi.resetModules();
       const { decodeBase64 } = await import('../../src/core/encoding');
-      
+
       // Test with a base64 that would trigger the escape/unescape path
       const result = decodeBase64('aGVsbG8='); // Standard base64 for "hello"
       expect(result).toBe('hello');
-      
+
       delete (global as any).atob; // Clean up for next test
     });
   });

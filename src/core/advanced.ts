@@ -1,11 +1,31 @@
-import type { SimilarityAlgorithm, SoundsLikeAlgorithm, HashAlgorithm, RandomOptions, MaskOptions, Pattern, TableOptions, BoxOptions, ProgressOptions } from '../types';
-import { levenshteinDistance, jaroDistance, cosineDistance, soundex, metaphone } from '../utils/algorithms';
+import type {
+  SimilarityAlgorithm,
+  SoundsLikeAlgorithm,
+  HashAlgorithm,
+  RandomOptions,
+  MaskOptions,
+  Pattern,
+  TableOptions,
+  BoxOptions,
+  ProgressOptions,
+} from '../types';
+import {
+  levenshteinDistance,
+  jaroDistance,
+  cosineDistance,
+  soundex,
+  metaphone,
+} from '../utils/algorithms';
 import { md5, sha1, sha256 } from '../utils/hash';
 import { getStringWidth } from '../utils/unicode';
 
 // String Similarity & Matching
 /** Similarity from 0 to 1. Every algorithm compares code points (an emoji is one character). */
-export function similarity(str1: string, str2: string, algorithm: SimilarityAlgorithm = 'levenshtein'): number {
+export function similarity(
+  str1: string,
+  str2: string,
+  algorithm: SimilarityAlgorithm = 'levenshtein'
+): number {
   switch (algorithm) {
     case 'levenshtein': {
       const maxLength = Math.max(Array.from(str1).length, Array.from(str2).length);
@@ -26,7 +46,11 @@ export function fuzzyMatch(str: string, pattern: string, threshold: number = 0.6
   return similarity(str, pattern, 'levenshtein') >= threshold;
 }
 
-export function soundsLike(str1: string, str2: string, algorithm: SoundsLikeAlgorithm = 'soundex'): boolean {
+export function soundsLike(
+  str1: string,
+  str2: string,
+  algorithm: SoundsLikeAlgorithm = 'soundex'
+): boolean {
   switch (algorithm) {
     case 'soundex':
       return soundex(str1) === soundex(str2);
@@ -56,7 +80,7 @@ export function findPatterns(str: string, minLength: number = 2): Pattern[] {
     for (let i = 0; i <= str.length - length; i++) {
       const pattern = str.slice(i, i + length);
       const existing = patterns.get(pattern);
-      
+
       if (existing) {
         existing.indices.push(i);
         existing.frequency++;
@@ -65,20 +89,20 @@ export function findPatterns(str: string, minLength: number = 2): Pattern[] {
           pattern,
           indices: [i],
           length,
-          frequency: 1
+          frequency: 1,
         });
       }
     }
   }
-  
+
   return Array.from(patterns.values())
-    .filter(p => p.frequency > 1)
+    .filter((p) => p.frequency > 1)
     .sort((a, b) => b.frequency - a.frequency || b.length - a.length);
 }
 
 export function isRepeating(str: string): boolean {
   if (str.length === 0) return false;
-  
+
   for (let len = 1; len <= str.length / 2; len++) {
     if (str.length % len === 0) {
       const pattern = str.slice(0, len);
@@ -86,7 +110,7 @@ export function isRepeating(str: string): boolean {
       if (repeated === str) return true;
     }
   }
-  
+
   return false;
 }
 
@@ -99,9 +123,7 @@ export function extractEmails(str: string): string[] {
 
 export function extractUrls(str: string): string[] {
   const urlRegex = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
-  return (str.match(urlRegex) || [])
-    .map(trimUrlEnd)
-    .filter(url => !url.endsWith('://'));
+  return (str.match(urlRegex) || []).map(trimUrlEnd).filter((url) => !url.endsWith('://'));
 }
 
 /**
@@ -155,7 +177,7 @@ export function random(length: number, options: RandomOptions = {}): string {
     symbols = false,
     excludeSimilar = false,
     customCharset,
-    secure = false
+    secure = false,
   } = options;
 
   if (customCharset) {
@@ -163,25 +185,33 @@ export function random(length: number, options: RandomOptions = {}): string {
     const chars = Array.from(customCharset);
     let result = '';
     for (let i = 0; i < length; i++) {
-      result += chars[secure ? getSecureRandomInt(chars.length) : Math.floor(Math.random() * chars.length)];
+      result +=
+        chars[secure ? getSecureRandomInt(chars.length) : Math.floor(Math.random() * chars.length)];
     }
     return result;
   }
 
   let charset = '';
 
-  if (uppercase) charset += excludeSimilar ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  if (lowercase) charset += excludeSimilar ? 'abcdefghjkmnpqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz';
+  if (uppercase)
+    charset += excludeSimilar ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (lowercase)
+    charset += excludeSimilar ? 'abcdefghjkmnpqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz';
   if (numbers) charset += excludeSimilar ? '23456789' : '0123456789';
   if (symbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
 
   if (!charset) {
-    throw new Error('At least one character type must be enabled. Use uppercase, lowercase, numbers, or symbols options.');
+    throw new Error(
+      'At least one character type must be enabled. Use uppercase, lowercase, numbers, or symbols options.'
+    );
   }
 
   let result = '';
   for (let i = 0; i < length; i++) {
-    result += charset[secure ? getSecureRandomInt(charset.length) : Math.floor(Math.random() * charset.length)];
+    result +=
+      charset[
+        secure ? getSecureRandomInt(charset.length) : Math.floor(Math.random() * charset.length)
+      ];
   }
 
   return result;
@@ -189,12 +219,14 @@ export function random(length: number, options: RandomOptions = {}): string {
 
 // Helper function for cryptographically secure random integers
 function getSecureRandomInt(max: number): number {
-  const webCrypto = (globalThis as { crypto?: { getRandomValues?: (array: Uint32Array) => Uint32Array } }).crypto;
+  const webCrypto = (
+    globalThis as { crypto?: { getRandomValues?: (array: Uint32Array) => Uint32Array } }
+  ).crypto;
   if (!webCrypto || typeof webCrypto.getRandomValues !== 'function') {
     // Never fall back to Math.random() when the caller asked for secure output.
     throw new Error(
       'random(): `secure: true` needs globalThis.crypto.getRandomValues (Node.js 19+, Node.js 18 with ' +
-      '--experimental-global-webcrypto, or any modern browser)'
+        '--experimental-global-webcrypto, or any modern browser)'
     );
   }
   // BUG #2 FIX: Eliminate modulo bias using rejection sampling
@@ -242,7 +274,7 @@ export function generateFromPattern(pattern: string): string {
     throw new Error('Pattern too long (max 100000)');
   }
 
-  return pattern.replace(/[#X]/g, char => {
+  return pattern.replace(/[#X]/g, (char) => {
     if (char === '#') {
       return Math.floor(Math.random() * 10).toString();
     } else if (char === 'X') {
@@ -254,11 +286,7 @@ export function generateFromPattern(pattern: string): string {
 
 // Masking & Security
 export function mask(str: string, options: MaskOptions = {}): string {
-  const {
-    maskChar = '*',
-    unmaskedStart = 0,
-    unmaskedEnd = 0
-  } = options;
+  const { maskChar = '*', unmaskedStart = 0, unmaskedEnd = 0 } = options;
 
   // Negative counts used to reveal most of the string ('abcdef' with unmaskedStart -2 → 'abcd********').
   if (!(unmaskedStart >= 0) || !(unmaskedEnd >= 0)) {
@@ -292,13 +320,13 @@ export function maskEmail(email: string): string {
 
   const local = email.slice(0, atIndex);
   const domain = email.slice(atIndex);
-  
+
   // Keep the first and last character only when at least one character is masked
   // in between; shorter local parts would otherwise be returned in full.
   const length = Array.from(local).length;
   const maskedLocal = mask(local, {
     unmaskedStart: length > 1 ? 1 : 0,
-    unmaskedEnd: length > 2 ? 1 : 0
+    unmaskedEnd: length > 2 ? 1 : 0,
   });
   return maskedLocal + domain;
 }
@@ -332,12 +360,7 @@ export function hash(str: string, algorithm: HashAlgorithm): string {
 
 // Visual Formatting
 export function toTable(data: string[][], options: TableOptions = {}): string {
-  const {
-    headers = false,
-    border = true,
-    padding = 1,
-    align = 'left'
-  } = options;
+  const { headers = false, border = true, padding = 1, align = 'left' } = options;
 
   if (!data.length) return '';
 
@@ -347,7 +370,7 @@ export function toTable(data: string[][], options: TableOptions = {}): string {
 
   // Calculate column widths - convert all cells to strings. Widths are terminal columns,
   // so CJK text and combining marks line up.
-  data.forEach(row => {
+  data.forEach((row) => {
     row.forEach((cell, col) => {
       const cellStr = String(cell);
       colWidths[col] = Math.max(colWidths[col] || 0, getStringWidth(cellStr));
@@ -357,7 +380,7 @@ export function toTable(data: string[][], options: TableOptions = {}): string {
   const lines: string[] = [];
 
   if (border) {
-    const borderLine = '+' + colWidths.map(w => '-'.repeat(w + padding * 2)).join('+') + '+';
+    const borderLine = '+' + colWidths.map((w) => '-'.repeat(w + padding * 2)).join('+') + '+';
     lines.push(borderLine);
   }
 
@@ -380,37 +403,32 @@ export function toTable(data: string[][], options: TableOptions = {}): string {
 
       return ' '.repeat(padding) + aligned + ' '.repeat(padding);
     });
-    
+
     const line = border ? '|' + cells.join('|') + '|' : cells.join(' ');
     lines.push(line);
-    
+
     if (headers && rowIndex === 0 && border) {
-      const borderLine = '+' + colWidths.map(w => '-'.repeat(w + padding * 2)).join('+') + '+';
+      const borderLine = '+' + colWidths.map((w) => '-'.repeat(w + padding * 2)).join('+') + '+';
       lines.push(borderLine);
     }
   });
-  
+
   if (border) {
-    const borderLine = '+' + colWidths.map(w => '-'.repeat(w + padding * 2)).join('+') + '+';
+    const borderLine = '+' + colWidths.map((w) => '-'.repeat(w + padding * 2)).join('+') + '+';
     lines.push(borderLine);
   }
-  
+
   return lines.join('\n');
 }
 
 export function boxify(str: string, options: BoxOptions = {}): string {
-  const {
-    style = 'single',
-    padding = 1,
-    margin = 0,
-    title
-  } = options;
-  
+  const { style = 'single', padding = 1, margin = 0, title } = options;
+
   const styles = {
     single: { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│', ml: '├', mr: '┤' },
     double: { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║', ml: '╠', mr: '╣' },
     rounded: { tl: '╭', tr: '╮', bl: '╰', br: '╯', h: '─', v: '│', ml: '├', mr: '┤' },
-    thick: { tl: '┏', tr: '┓', bl: '┗', br: '┛', h: '━', v: '┃', ml: '┣', mr: '┫' }
+    thick: { tl: '┏', tr: '┓', bl: '┗', br: '┛', h: '━', v: '┃', ml: '┣', mr: '┫' },
   };
 
   const chars = styles[style];
@@ -436,38 +454,38 @@ export function boxify(str: string, options: BoxOptions = {}): string {
     const titleWidth = getStringWidth(title);
     const titlePadding = Math.max(0, Math.floor((innerWidth - titleWidth) / 2));
     const rightPadding = Math.max(0, innerWidth - titlePadding - titleWidth);
-    const titleLine = chars.v + ' '.repeat(titlePadding) + title + ' '.repeat(rightPadding) + chars.v;
+    const titleLine =
+      chars.v + ' '.repeat(titlePadding) + title + ' '.repeat(rightPadding) + chars.v;
     result.push(' '.repeat(margin) + titleLine);
 
     const titleSeparator = chars.ml + chars.h.repeat(innerWidth) + chars.mr;
     result.push(' '.repeat(margin) + titleSeparator);
   }
-  
+
   // Content lines
-  lines.forEach(line => {
-    const paddedLine = ' '.repeat(padding) + line + ' '.repeat(maxWidth - getStringWidth(line)) + ' '.repeat(padding);
+  lines.forEach((line) => {
+    const paddedLine =
+      ' '.repeat(padding) +
+      line +
+      ' '.repeat(maxWidth - getStringWidth(line)) +
+      ' '.repeat(padding);
     result.push(' '.repeat(margin) + chars.v + paddedLine + chars.v);
   });
-  
+
   // Bottom border
   const bottomBorder = chars.bl + chars.h.repeat(innerWidth) + chars.br;
   result.push(' '.repeat(margin) + bottomBorder);
-  
+
   // Add bottom margin
   for (let i = 0; i < margin; i++) {
     result.push('');
   }
-  
+
   return result.join('\n');
 }
 
 export function progressBar(value: number, options: ProgressOptions = {}): string {
-  const {
-    width = 20,
-    complete = '█',
-    incomplete = '░',
-    showPercent = true
-  } = options;
+  const { width = 20, complete = '█', incomplete = '░', showPercent = true } = options;
 
   // BUG #41 FIX: Validate width parameter
   if (width <= 0) {
@@ -481,12 +499,12 @@ export function progressBar(value: number, options: ProgressOptions = {}): strin
   const percentage = Number.isNaN(value) ? 0 : Math.max(0, Math.min(100, value));
   const completed = Math.round((percentage / 100) * width);
   const remaining = width - completed;
-  
+
   const bar = complete.repeat(completed) + incomplete.repeat(remaining);
-  
+
   if (showPercent) {
     return `${bar} ${percentage.toFixed(1)}%`;
   }
-  
+
   return bar;
 }

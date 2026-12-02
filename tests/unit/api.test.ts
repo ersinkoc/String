@@ -31,12 +31,8 @@ describe('API Interfaces', () => {
 
   describe('Chainable API', () => {
     it('should allow method chaining', () => {
-      const result = chain('  Hello WORLD  ')
-        .trim()
-        .toLowerCase()
-        .toCamelCase()
-        .value();
-      
+      const result = chain('  Hello WORLD  ').trim().toLowerCase().toCamelCase().value();
+
       expect(result).toBe('helloWorld');
     });
 
@@ -47,35 +43,25 @@ describe('API Interfaces', () => {
         .trim()
         .toKebabCase()
         .value();
-      
+
       expect(result).toBe('hello-world');
     });
 
     it('should support encoding operations', () => {
-      const result = chain('hello world')
-        .encodeBase64()
-        .decodeBase64()
-        .value();
-      
+      const result = chain('hello world').encodeBase64().decodeBase64().value();
+
       expect(result).toBe('hello world');
     });
 
     it('should handle manipulation operations', () => {
-      const result = chain('hello')
-        .repeat(2, '-')
-        .toUpperCase()
-        .value();
-      
+      const result = chain('hello').repeat(2, '-').toUpperCase().value();
+
       expect(result).toBe('HELLO-HELLO');
     });
 
     it('should allow mixed operations', () => {
-      const result = chain('  Test String  ')
-        .trim()
-        .toSnakeCase()
-        .toUpperCase()
-        .value();
-      
+      const result = chain('  Test String  ').trim().toSnakeCase().toUpperCase().value();
+
       expect(result).toBe('TEST_STRING');
     });
   });
@@ -83,7 +69,7 @@ describe('API Interfaces', () => {
   describe('Functional API', () => {
     it('should be importable as individual functions', async () => {
       const { toCamelCase, isEmail, reverse } = await import('../../src/index');
-      
+
       expect(toCamelCase('hello-world')).toBe('helloWorld');
       expect(isEmail('test@example.com')).toBe(true);
       expect(reverse('hello')).toBe('olleh');
@@ -97,7 +83,7 @@ describe('API Interfaces', () => {
       const bool: boolean = Str.isEmail('test@example.com');
       const num: number = Str.count('hello world', 'l');
       const arr: string[] = Str.words('hello world');
-      
+
       expect(typeof str).toBe('string');
       expect(typeof bool).toBe('boolean');
       expect(typeof num).toBe('number');
@@ -107,7 +93,7 @@ describe('API Interfaces', () => {
     it('should handle chainable types correctly', () => {
       const chainable = chain('test');
       const result: string = chainable.toCamelCase().value();
-      
+
       expect(typeof result).toBe('string');
     });
   });

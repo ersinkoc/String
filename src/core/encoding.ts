@@ -26,7 +26,7 @@ export function decodeBase64(str: string): string {
   let bytes: Uint8Array | undefined;
   if (typeof atob !== 'undefined') {
     try {
-      bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0));
+      bytes = Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
     } catch {
       // atob() rejects input that Buffer would accept (whitespace, missing padding, URL-safe chars)
     }
@@ -38,7 +38,7 @@ export function decodeBase64(str: string): string {
 export function encodeHex(str: string): string {
   const encoder = new TextEncoder();
   const bytes = encoder.encode(str);
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 export function decodeHex(str: string): string {
@@ -55,19 +55,19 @@ export function decodeHex(str: string): string {
   for (let i = 0; i < str.length; i += 2) {
     bytes[i / 2] = parseInt(str.slice(i, i + 2), 16);
   }
-  
+
   // For single bytes, use String.fromCharCode for raw byte values
   if (bytes.length === 1) {
     return String.fromCharCode(bytes[0]!);
   }
-  
+
   // For multi-byte sequences, try UTF-8 decoding first
   try {
     const decoder = new TextDecoder('utf-8', { fatal: true });
     return decoder.decode(bytes);
   } catch {
     // Fall back to latin-1 for raw bytes
-    return Array.from(bytes, byte => String.fromCharCode(byte)).join('');
+    return Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
   }
 }
 
@@ -78,10 +78,10 @@ export function encodeHtml(str: string): string {
     '>': '&gt;',
     '"': '&quot;',
     "'": '&#x27;',
-    '/': '&#x2F;'
+    '/': '&#x2F;',
   };
-  
-  return str.replace(/[&<>"'/]/g, char => htmlEntities[char] || char);
+
+  return str.replace(/[&<>"'/]/g, (char) => htmlEntities[char] || char);
 }
 
 export function decodeHtml(str: string): string {
@@ -104,34 +104,42 @@ export function decodeHtml(str: string): string {
     '&lsquo;': '\u2018',
     '&rsquo;': '\u2019',
     '&hellip;': '\u2026',
-    '&bull;': '\u2022'
+    '&bull;': '\u2022',
   };
 
-  return str.replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|([a-zA-Z]+));/g, (match: string, dec: string | undefined, hex: string | undefined, named: string | undefined) => {
-    // Handle decimal numeric entity (&#65;)
-    if (dec) {
-      const code = parseInt(dec, 10);
-      // BUG #11 FIX: Exclude surrogate pairs (0xD800-0xDFFF)
-      if (code >= 0 && code <= 0x10FFFF && (code < 0xD800 || code > 0xDFFF)) {
-        return String.fromCodePoint(code);
+  return str.replace(
+    /&(?:#(\d+)|#x([0-9a-fA-F]+)|([a-zA-Z]+));/g,
+    (
+      match: string,
+      dec: string | undefined,
+      hex: string | undefined,
+      named: string | undefined
+    ) => {
+      // Handle decimal numeric entity (&#65;)
+      if (dec) {
+        const code = parseInt(dec, 10);
+        // BUG #11 FIX: Exclude surrogate pairs (0xD800-0xDFFF)
+        if (code >= 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)) {
+          return String.fromCodePoint(code);
+        }
+        return match;
+      }
+      // Handle hexadecimal numeric entity (&#x41;)
+      if (hex) {
+        const code = parseInt(hex, 16);
+        // BUG #11 FIX: Exclude surrogate pairs (0xD800-0xDFFF)
+        if (code >= 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)) {
+          return String.fromCodePoint(code);
+        }
+        return match;
+      }
+      // Handle named entity (&amp;)
+      if (named) {
+        return htmlEntities[`&${named};`] || match;
       }
       return match;
     }
-    // Handle hexadecimal numeric entity (&#x41;)
-    if (hex) {
-      const code = parseInt(hex, 16);
-      // BUG #11 FIX: Exclude surrogate pairs (0xD800-0xDFFF)
-      if (code >= 0 && code <= 0x10FFFF && (code < 0xD800 || code > 0xDFFF)) {
-        return String.fromCodePoint(code);
-      }
-      return match;
-    }
-    // Handle named entity (&amp;)
-    if (named) {
-      return htmlEntities[`&${named};`] || match;
-    }
-    return match;
-  });
+  );
 }
 
 export function encodeUri(str: string): string {
@@ -169,7 +177,10 @@ function base64EncodeBytes(bytes: Uint8Array): string {
 
 /** Lenient like Buffer: accepts URL-safe characters and ignores anything else, including padding. */
 function base64DecodeBytes(str: string): Uint8Array {
-  const clean = str.replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, '');
+  const clean = str
+    .replace(/-/g, '+')
+    .replace(/_/g, '/')
+    .replace(/[^A-Za-z0-9+/]/g, '');
   const bytes: number[] = [];
 
   for (let i = 0; i + 1 < clean.length; i += 4) {

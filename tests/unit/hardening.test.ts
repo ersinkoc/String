@@ -5,14 +5,40 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
  */
 import { createHash } from 'crypto';
 import {
-  trim, trimStart, trimEnd, stripHtml,
-  truncate, pad, wrap, slugify,
-  toCamelCase, toPascalCase, toSnakeCase, toKebabCase, toConstantCase, toTitleCase, toSentenceCase,
-  mask, random, hash, toTable, boxify, progressBar, extractEmails, similarity,
-  encodeBase64, decodeBase64,
-  isEmoji, stripEmojis, getStringWidth, getGraphemes,
-  soundex, levenshteinDistance, indexOfAll,
-  StringCoreImpl, colorPlugin
+  trim,
+  trimStart,
+  trimEnd,
+  stripHtml,
+  truncate,
+  pad,
+  wrap,
+  slugify,
+  toCamelCase,
+  toPascalCase,
+  toSnakeCase,
+  toKebabCase,
+  toConstantCase,
+  toTitleCase,
+  toSentenceCase,
+  mask,
+  random,
+  hash,
+  toTable,
+  boxify,
+  progressBar,
+  extractEmails,
+  similarity,
+  encodeBase64,
+  decodeBase64,
+  isEmoji,
+  stripEmojis,
+  getStringWidth,
+  getGraphemes,
+  soundex,
+  levenshteinDistance,
+  indexOfAll,
+  StringCoreImpl,
+  colorPlugin,
 } from '../../src';
 
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
@@ -53,15 +79,32 @@ describe('trim/trimStart/trimEnd with custom characters', () => {
 
 describe('stripHtml', () => {
   // The regexes used before the fix; the new scanner must give identical output.
-  const legacy = (str: string): string => str
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<script\b[^>]*\/>/gi, '')
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/<style\b[^>]*\/>/gi, '')
-    .replace(/<[^>]*>/g, '');
+  const legacy = (str: string): string =>
+    str
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+      .replace(/<script\b[^>]*\/>/gi, '')
+      .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+      .replace(/<style\b[^>]*\/>/gi, '')
+      .replace(/<[^>]*>/g, '');
 
   it('matches the previous regex behaviour on random markup', () => {
-    const pieces = ['<', '>', '/', 'a', ' ', '<script', '<SCRIPT', '</script>', '</Script>', '<style', '</style>', '<scripts', 'x', '/>', '&amp;'];
+    const pieces = [
+      '<',
+      '>',
+      '/',
+      'a',
+      ' ',
+      '<script',
+      '<SCRIPT',
+      '</script>',
+      '</Script>',
+      '<style',
+      '</style>',
+      '<scripts',
+      'x',
+      '/>',
+      '&amp;',
+    ];
     let seed = 42;
     const next = (): number => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
@@ -85,7 +128,9 @@ describe('stripHtml', () => {
   });
 
   it('removes script and style blocks case-insensitively', () => {
-    expect(stripHtml('a<SCRIPT>alert(1)</Script>b<style>x{}</STYLE>c<script src="x"/>d')).toBe('abcd');
+    expect(stripHtml('a<SCRIPT>alert(1)</Script>b<style>x{}</STYLE>c<script src="x"/>d')).toBe(
+      'abcd'
+    );
   });
 });
 
@@ -119,13 +164,17 @@ describe('pad', () => {
 
 describe('wrap', () => {
   it('keeps existing line breaks', () => {
-    expect(wrap('first paragraph here\n\nsecond one', 10)).toBe('first\nparagraph\nhere\n\nsecond one');
+    expect(wrap('first paragraph here\n\nsecond one', 10)).toBe(
+      'first\nparagraph\nhere\n\nsecond one'
+    );
     expect(wrap('a b\r\nc d', 80)).toBe('a b\nc d');
   });
 
   it('rejects NaN and non-numeric widths', () => {
     expect(() => wrap('aa bb', NaN)).toThrow('Width must be a positive number');
-    expect(() => wrap('aa bb', undefined as unknown as number)).toThrow('Width must be a positive number');
+    expect(() => wrap('aa bb', undefined as unknown as number)).toThrow(
+      'Width must be a positive number'
+    );
   });
 });
 
@@ -218,7 +267,11 @@ describe('random', () => {
   it('never falls back to Math.random() when secure output is requested', () => {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
     const spy = vi.spyOn(Math, 'random');
-    Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true, writable: true });
+    Object.defineProperty(globalThis, 'crypto', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
     try {
       expect(() => random(16, { secure: true })).toThrow('globalThis.crypto.getRandomValues');
       expect(spy).not.toHaveBeenCalled();
@@ -242,7 +295,16 @@ describe('random', () => {
 
 describe('hash', () => {
   it('matches Node crypto for MD5, SHA-1 and SHA-256', () => {
-    const inputs = ['', 'a', 'password', 'é😀\u0000', 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(64), 'y'.repeat(1000)];
+    const inputs = [
+      '',
+      'a',
+      'password',
+      'é😀\u0000',
+      'x'.repeat(55),
+      'x'.repeat(56),
+      'x'.repeat(64),
+      'y'.repeat(1000),
+    ];
     for (const input of inputs) {
       for (const algorithm of ['md5', 'sha1', 'sha256'] as const) {
         expect(hash(input, algorithm)).toBe(createHash(algorithm).update(input).digest('hex'));
@@ -287,7 +349,8 @@ describe('indexOfAll', () => {
   it('agrees with a naive non-overlapping search', () => {
     const naive = (text: string, pattern: string): number[] => {
       const out: number[] = [];
-      for (let i = text.indexOf(pattern); i !== -1; i = text.indexOf(pattern, i + pattern.length)) out.push(i);
+      for (let i = text.indexOf(pattern); i !== -1; i = text.indexOf(pattern, i + pattern.length))
+        out.push(i);
       return out;
     };
     let seed = 7;
@@ -309,7 +372,10 @@ describe('toTable and boxify', () => {
   });
 
   it('aligns wide characters by display width', () => {
-    const lines = toTable([['名前', 'x'], ['ab', 'y']]).split('\n');
+    const lines = toTable([
+      ['名前', 'x'],
+      ['ab', 'y'],
+    ]).split('\n');
     const widths = lines.map(getStringWidth);
     expect(new Set(widths).size).toBe(1);
 
@@ -366,14 +432,19 @@ describe('emoji helpers', () => {
   });
 
   it('segments graphemes like Intl.Segmenter', () => {
-    const Segmenter = (Intl as unknown as {
-      Segmenter: new (locale?: string, options?: { granularity: string }) => {
-        segment(input: string): Iterable<{ segment: string }>;
-      };
-    }).Segmenter;
+    const Segmenter = (
+      Intl as unknown as {
+        Segmenter: new (
+          locale?: string,
+          options?: { granularity: string }
+        ) => {
+          segment(input: string): Iterable<{ segment: string }>;
+        };
+      }
+    ).Segmenter;
     const segmenter = new Segmenter(undefined, { granularity: 'grapheme' });
     const text = 'é👨‍👩‍👧‍👦🇹🇷👍🏽a';
-    expect(getGraphemes(text)).toEqual(Array.from(segmenter.segment(text), s => s.segment));
+    expect(getGraphemes(text)).toEqual(Array.from(segmenter.segment(text), (s) => s.segment));
   });
 });
 
@@ -418,11 +489,17 @@ describe('chainable API', () => {
     const lib = await import('../../src');
     const { chain } = lib;
     expect(chain('Hello World').toLowerCase().toUpperCase().value()).toBe('HELLO WORLD');
-    expect(chain('hello world').toPascalCase().toSnakeCase().toKebabCase().toConstantCase().value()).toBe('HELLO_WORLD');
+    expect(
+      chain('hello world').toPascalCase().toSnakeCase().toKebabCase().toConstantCase().value()
+    ).toBe('HELLO_WORLD');
     expect(chain('the end').toTitleCase('en').toSentenceCase().value()).toBe('The end');
     expect(chain('..x..').trimStart('.').trimEnd('.').value()).toBe('x');
-    expect(chain(' a\t\tb ').removeExtraSpaces().normalizeWhitespace().removeNonPrintable().value()).toBe('a b');
-    expect(chain('\x1b[31m<b>café</b>\x1b[0m').stripAnsi().stripHtml().removeAccents().value()).toBe('cafe');
+    expect(
+      chain(' a\t\tb ').removeExtraSpaces().normalizeWhitespace().removeNonPrintable().value()
+    ).toBe('a b');
+    expect(
+      chain('\x1b[31m<b>café</b>\x1b[0m').stripAnsi().stripHtml().removeAccents().value()
+    ).toBe('cafe');
     expect(chain('abc').reverse().shuffle().value().split('').sort().join('')).toBe('abc');
     expect(chain('ab').repeat(2, '-').pad(7, '*', 'both').value()).toBe('*ab-ab*');
     expect(chain('hello world').truncate(8).wrap(5).slugify().value()).toBe('hello');

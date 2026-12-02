@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { 
-  StringCoreImpl, 
-  createPlugin, 
-  localePlugin, 
-  colorPlugin, 
-  mathPlugin 
+import {
+  StringCoreImpl,
+  createPlugin,
+  localePlugin,
+  colorPlugin,
+  mathPlugin,
 } from '../../src/plugins/plugin-interface';
 
 describe('Plugin System', () => {
@@ -36,14 +36,14 @@ describe('Plugin System', () => {
 
     it('should prevent duplicate plugin installation', () => {
       const testPlugin = createPlugin('test', '1.0.0', () => {});
-      
+
       core.use(testPlugin);
       expect(() => core.use(testPlugin)).toThrow('Plugin test is already installed');
     });
 
     it('should allow extension registration', () => {
       core.extend('myMethod', (str: string) => str.repeat(2));
-      
+
       expect(core.listExtensions()).toContain('myMethod');
       expect(core.getExtension('myMethod')).toBeInstanceOf(Function);
     });
@@ -62,7 +62,7 @@ describe('Plugin System', () => {
 
       expect(core.getPlugin('test')).toBe(testPlugin);
       expect(core.getPlugin('nonexistent')).toBeUndefined();
-      
+
       const extension = core.getExtension('testMethod');
       expect(extension).toBeInstanceOf(Function);
       expect(core.getExtension('nonexistent')).toBeUndefined();
@@ -72,7 +72,7 @@ describe('Plugin System', () => {
   describe('createPlugin', () => {
     it('should create plugin with correct properties', () => {
       const plugin = createPlugin('test', '1.0.0', () => {});
-      
+
       expect(plugin.name).toBe('test');
       expect(plugin.version).toBe('1.0.0');
       expect(plugin.install).toBeInstanceOf(Function);
@@ -81,7 +81,7 @@ describe('Plugin System', () => {
     it('should call installer function when used', () => {
       const installer = vi.fn();
       const plugin = createPlugin('test', '1.0.0', installer);
-      
+
       core.use(plugin);
       expect(installer).toHaveBeenCalledWith(core);
     });
@@ -124,7 +124,7 @@ describe('Plugin System', () => {
 
       it('should colorize text', () => {
         const colorize = core.getExtension('colorize');
-        
+
         if (colorize) {
           const result = colorize('hello', 'red');
           expect(result).toContain('\x1b[31m');
@@ -135,7 +135,7 @@ describe('Plugin System', () => {
 
       it('should strip colors', () => {
         const stripColors = core.getExtension('stripColors');
-        
+
         if (stripColors) {
           const colored = '\x1b[31mhello\x1b[0m';
           expect(stripColors(colored)).toBe('hello');
@@ -144,7 +144,7 @@ describe('Plugin System', () => {
 
       it('🎯 should hit line 89: handle unknown color', () => {
         const colorize = core.getExtension('colorize');
-        
+
         if (colorize) {
           const result = colorize('Test', 'unknowncolor'); // Hits line 89 fallback
           expect(result).toContain('Test');
@@ -166,17 +166,17 @@ describe('Plugin System', () => {
 
       it('should extract numbers', () => {
         const extractNumbers = core.getExtension('extractNumbers');
-        
+
         if (extractNumbers) {
           expect(extractNumbers('I have 5 apples and 3 oranges')).toEqual([5, 3]);
-          expect(extractNumbers('Price: $12.50')).toEqual([12.50]);
+          expect(extractNumbers('Price: $12.50')).toEqual([12.5]);
           expect(extractNumbers('No numbers here')).toEqual([]);
         }
       });
 
       it('should sum numbers', () => {
         const sumNumbers = core.getExtension('sumNumbers');
-        
+
         if (sumNumbers) {
           expect(sumNumbers('1 + 2 + 3 = 6')).toBe(12); // 1+2+3+6
           expect(sumNumbers('Price: $12.50 + $7.25')).toBe(19.75);
@@ -186,11 +186,11 @@ describe('Plugin System', () => {
 
       it('should replace numbers', () => {
         const replaceNumbers = core.getExtension('replaceNumbers');
-        
+
         if (replaceNumbers) {
           const result = replaceNumbers('I have 5 items', (num: number) => `[${num}]`);
           expect(result).toBe('I have [5] items');
-          
+
           const doubled = replaceNumbers('1 and 2', (num: number) => String(num * 2));
           expect(doubled).toBe('2 and 4');
         }
@@ -214,7 +214,7 @@ describe('Plugin System', () => {
         core.extend('processText', (str: string) => {
           const colorize = core.getExtension('colorize');
           const extractNumbers = core.getExtension('extractNumbers');
-          
+
           if (colorize && extractNumbers) {
             const numbers = extractNumbers(str);
             if (numbers.length > 0) {
@@ -245,12 +245,12 @@ describe('Plugin System', () => {
       });
 
       core.use(dependentPlugin);
-      
+
       const safeColorize = core.getExtension('safeColorize');
       if (safeColorize) {
         // Should work without colorPlugin
         expect(safeColorize('hello', 'red')).toBe('hello');
-        
+
         // Should work with colorPlugin
         core.use(colorPlugin);
         expect(safeColorize('hello', 'red')).toContain('\x1b[31m');
@@ -275,7 +275,7 @@ describe('Plugin System', () => {
 
       const buggyMethod = core.getExtension('buggyMethod');
       expect(buggyMethod).toBeInstanceOf(Function);
-      
+
       if (buggyMethod) {
         expect(() => buggyMethod()).toThrow('Extension execution failed');
       }

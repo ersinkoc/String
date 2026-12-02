@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { 
+import {
   getGraphemes,
   getCodePoints,
   isRtl,
@@ -8,7 +8,7 @@ import {
   removeAccents,
   isEmoji,
   stripEmojis,
-  getStringWidth 
+  getStringWidth,
 } from '../../src/utils/unicode';
 
 describe('Unicode utilities', () => {
@@ -53,10 +53,10 @@ describe('Unicode utilities', () => {
       // Mock Intl.Segmenter as undefined
       const originalIntl = (global as any).Intl;
       (global as any).Intl = {};
-      
+
       expect(getGraphemes('hello')).toEqual(['h', 'e', 'l', 'l', 'o']);
       expect(getGraphemes('🚀🌍')).toEqual(['🚀', '🌍']);
-      
+
       // Restore Intl
       (global as any).Intl = originalIntl;
     });

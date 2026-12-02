@@ -4,13 +4,7 @@ import { describe, it, expect } from 'vitest';
  * Tests for newly discovered bugs after rounds 1 and 2
  */
 
-import {
-  boxify,
-  progressBar,
-  pad,
-  wrap,
-  getStringWidth
-} from '../../src/index';
+import { boxify, progressBar, pad, wrap, getStringWidth } from '../../src/index';
 
 describe('Round 3 Bug Fixes - CRITICAL & HIGH Severity', () => {
   describe('BUG #40: boxify() - Spread operator stack overflow', () => {
@@ -22,7 +16,10 @@ describe('Round 3 Bug Fixes - CRITICAL & HIGH Severity', () => {
     });
 
     it('should handle lines of varying lengths efficiently', () => {
-      const lines = Array(500).fill(0).map((_, i) => 'x'.repeat(i % 50)).join('\n');
+      const lines = Array(500)
+        .fill(0)
+        .map((_, i) => 'x'.repeat(i % 50))
+        .join('\n');
       expect(() => boxify(lines)).not.toThrow();
     });
 
@@ -70,10 +67,12 @@ describe('Round 3 Bug Fixes - CRITICAL & HIGH Severity', () => {
 
   describe('BUG #43: boxify() - Title overflow', () => {
     it('should handle title longer than content gracefully', () => {
-      const result = boxify('Hi', { title: 'This is a very long title that exceeds content width' });
+      const result = boxify('Hi', {
+        title: 'This is a very long title that exceeds content width',
+      });
       expect(result).toContain('Hi');
       expect(result).not.toContain('undefined');
-      expect(result.split('\n').every(line => !line.includes('-'.repeat(100)))).toBe(true);
+      expect(result.split('\n').every((line) => !line.includes('-'.repeat(100)))).toBe(true);
     });
 
     it('should handle title equal to content width', () => {
@@ -93,17 +92,21 @@ describe('Round 3 Bug Fixes - CRITICAL & HIGH Severity', () => {
 describe('Round 3 Bug Fixes - MEDIUM Severity', () => {
   describe('BUG #44: wrap() - Indent can exceed width', () => {
     it('should throw error when indent length >= width', () => {
-      expect(() => wrap('test', 10, { indent: '          ' })).toThrow('Indent must be shorter than width');
+      expect(() => wrap('test', 10, { indent: '          ' })).toThrow(
+        'Indent must be shorter than width'
+      );
     });
 
     it('should throw error when indent length > width', () => {
-      expect(() => wrap('test', 10, { indent: '            ' })).toThrow('Indent must be shorter than width');
+      expect(() => wrap('test', 10, { indent: '            ' })).toThrow(
+        'Indent must be shorter than width'
+      );
     });
 
     it('should work when indent length < width', () => {
       const result = wrap('hello world test', 15, { indent: '  ' });
       expect(result).toContain('  ');
-      expect(result.split('\n').every(line => line.length <= 17)).toBe(true); // 15 + 2 indent
+      expect(result.split('\n').every((line) => line.length <= 17)).toBe(true); // 15 + 2 indent
     });
   });
 

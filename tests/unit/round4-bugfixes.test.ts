@@ -6,17 +6,28 @@ import { describe, test, expect } from 'vitest';
 
 import {
   // Manipulation
-  reverse, shuffle, repeat, truncate,
+  reverse,
+  shuffle,
+  repeat,
+  truncate,
   // Case
   toTitleCase,
   // Validation
-  isAlpha, isAlphanumeric, isEmpty,
+  isAlpha,
+  isAlphanumeric,
+  isEmpty,
   // Analysis
-  contains, count, words,
+  contains,
+  count,
+  words,
   // Advanced
-  similarity, maskEmail, progressBar, extractEmails, boxify,
+  similarity,
+  maskEmail,
+  progressBar,
+  extractEmails,
+  boxify,
   // Algorithms
-  levenshteinDistance
+  levenshteinDistance,
 } from '../../src';
 
 describe('Round 4 Bug Fixes - CRITICAL', () => {

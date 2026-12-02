@@ -5,13 +5,33 @@ import { removeAccents } from '../utils/unicode';
 // Latin letters that Unicode does not decompose into base letter + accent, so
 // removeAccents() leaves them alone and the ASCII-only slug would drop them.
 const LATIN_TRANSLITERATIONS: Record<string, string> = {
-  'ß': 'ss', 'ẞ': 'SS', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE', 'ø': 'o', 'Ø': 'O',
-  'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'þ': 'th', 'Þ': 'TH',
-  'ı': 'i', 'ħ': 'h', 'Ħ': 'H', 'ŋ': 'n', 'Ŋ': 'N', 'ĸ': 'k', 'ſ': 's'
+  ß: 'ss',
+  ẞ: 'SS',
+  æ: 'ae',
+  Æ: 'AE',
+  œ: 'oe',
+  Œ: 'OE',
+  ø: 'o',
+  Ø: 'O',
+  ł: 'l',
+  Ł: 'L',
+  đ: 'd',
+  Đ: 'D',
+  ð: 'd',
+  Ð: 'D',
+  þ: 'th',
+  Þ: 'TH',
+  ı: 'i',
+  ħ: 'h',
+  Ħ: 'H',
+  ŋ: 'n',
+  Ŋ: 'N',
+  ĸ: 'k',
+  ſ: 's',
 };
 
 function transliterateLatin(str: string): string {
-  return str.replace(/[ßẞæÆœŒøØłŁđĐðÐþÞıħĦŋŊĸſ]/g, char => LATIN_TRANSLITERATIONS[char]!);
+  return str.replace(/[ßẞæÆœŒøØłŁđĐðÐþÞıħĦŋŊĸſ]/g, (char) => LATIN_TRANSLITERATIONS[char]!);
 }
 
 export function reverse(str: string): string {
@@ -114,7 +134,12 @@ function buildFill(fillString: string, length: number): string {
   return fill;
 }
 
-export function pad(str: string, length: number, fillString: string = ' ', type: PadType = 'end'): string {
+export function pad(
+  str: string,
+  length: number,
+  fillString: string = ' ',
+  type: PadType = 'end'
+): string {
   // BUG #42 FIX: Validate fillString is not empty
   if (fillString.length === 0) {
     throw new Error('fillString cannot be empty');
@@ -136,7 +161,11 @@ export function pad(str: string, length: number, fillString: string = ' ', type:
       return buildFill(fillString, padLength) + str;
     case 'both': {
       const leftPadLength = Math.floor(padLength / 2);
-      return buildFill(fillString, leftPadLength) + str + buildFill(fillString, padLength - leftPadLength);
+      return (
+        buildFill(fillString, leftPadLength) +
+        str +
+        buildFill(fillString, padLength - leftPadLength)
+      );
     }
     case 'end':
     default:
@@ -160,7 +189,7 @@ export function wrap(str: string, width: number, options: WrapOptions = {}): str
   // Existing line breaks (paragraphs) are kept; each line is wrapped on its own.
   return str
     .split(/\r?\n/)
-    .map(line => (line.trim() ? wrapLine(line, width, indent, cut) : ''))
+    .map((line) => (line.trim() ? wrapLine(line, width, indent, cut) : ''))
     .join('\n');
 }
 
@@ -172,7 +201,7 @@ function wrapLine(str: string, width: number, indent: string, cut: boolean): str
   for (const word of words) {
     const potential = currentLine ? `${currentLine} ${word}` : word;
     const potentialWidth = getStringWidth(potential);
-    
+
     if (potentialWidth <= width) {
       currentLine = potential;
     } else {
@@ -187,7 +216,7 @@ function wrapLine(str: string, width: number, indent: string, cut: boolean): str
         if (cut) {
           const chars = getGraphemes(word);
           let chunk = '';
-          
+
           for (const char of chars) {
             const chunkWidth = getStringWidth(chunk + char);
             if (chunkWidth > width && chunk) {
@@ -197,7 +226,7 @@ function wrapLine(str: string, width: number, indent: string, cut: boolean): str
               chunk += char;
             }
           }
-          
+
           if (chunk) {
             currentLine = chunk;
           }
@@ -207,21 +236,16 @@ function wrapLine(str: string, width: number, indent: string, cut: boolean): str
       }
     }
   }
-  
+
   if (currentLine) {
     lines.push(indent + currentLine);
   }
-  
+
   return lines.join('\n');
 }
 
 export function slugify(str: string, options: SlugifyOptions = {}): string {
-  const {
-    separator = '-',
-    lowercase = true,
-    strict = false,
-    locale
-  } = options;
+  const { separator = '-', lowercase = true, strict = false, locale } = options;
 
   if (!str || typeof str !== 'string') return '';
 

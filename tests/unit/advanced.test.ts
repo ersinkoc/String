@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { 
-  similarity, 
-  fuzzyMatch, 
-  soundsLike, 
-  findPatterns, 
-  isRepeating, 
-  extractEmails, 
-  extractUrls, 
+import {
+  similarity,
+  fuzzyMatch,
+  soundsLike,
+  findPatterns,
+  isRepeating,
+  extractEmails,
+  extractUrls,
   extractNumbers,
   random,
   generatePronounceable,
@@ -17,7 +17,7 @@ import {
   hash,
   toTable,
   boxify,
-  progressBar
+  progressBar,
 } from '../../src/core/advanced';
 
 describe('Advanced features', () => {
@@ -39,7 +39,9 @@ describe('Advanced features', () => {
     });
 
     it('should throw error for unknown algorithm', () => {
-      expect(() => similarity('hello', 'world', 'invalid' as any)).toThrow('Unknown similarity algorithm: invalid');
+      expect(() => similarity('hello', 'world', 'invalid' as any)).toThrow(
+        'Unknown similarity algorithm: invalid'
+      );
     });
   });
 
@@ -74,7 +76,9 @@ describe('Advanced features', () => {
     });
 
     it('should throw error for unknown algorithm', () => {
-      expect(() => soundsLike('hello', 'world', 'invalid' as any)).toThrow('Unknown sounds-like algorithm: invalid');
+      expect(() => soundsLike('hello', 'world', 'invalid' as any)).toThrow(
+        'Unknown sounds-like algorithm: invalid'
+      );
     });
   });
 
@@ -88,7 +92,7 @@ describe('Advanced features', () => {
 
     it('should respect minimum length', () => {
       const patterns = findPatterns('abcabcabc', 4);
-      expect(patterns.every(p => p.length >= 4)).toBe(true);
+      expect(patterns.every((p) => p.length >= 4)).toBe(true);
     });
   });
 
@@ -166,71 +170,73 @@ describe('Advanced features', () => {
     });
 
     it('should throw error when no character types are enabled', () => {
-      expect(() => random(10, { 
-        uppercase: false, 
-        lowercase: false, 
-        numbers: false, 
-        symbols: false 
-      })).toThrow('At least one character type must be enabled');
+      expect(() =>
+        random(10, {
+          uppercase: false,
+          lowercase: false,
+          numbers: false,
+          symbols: false,
+        })
+      ).toThrow('At least one character type must be enabled');
     });
 
     it('🎯 should handle excludeSimilar option for all character types', () => {
       // Test excludeSimilar with uppercase (line 113)
-      const upperResult = random(50, { 
-        uppercase: true, 
-        lowercase: false, 
-        numbers: false, 
+      const upperResult = random(50, {
+        uppercase: true,
+        lowercase: false,
+        numbers: false,
         symbols: false,
-        excludeSimilar: true 
+        excludeSimilar: true,
       });
       expect(upperResult).not.toMatch(/[IO01]/); // Should exclude similar chars (I,O,0,1)
-      
+
       // Test lowercase WITHOUT excludeSimilar to hit first part of line 114
-      const lowerNormal = random(5, { 
-        uppercase: false, 
-        lowercase: true, 
-        numbers: false, 
+      const lowerNormal = random(5, {
+        uppercase: false,
+        lowercase: true,
+        numbers: false,
         symbols: false,
-        excludeSimilar: false 
+        excludeSimilar: false,
       });
       expect(lowerNormal).toMatch(/^[a-z]+$/);
-      
+
       // Test lowercase WITH excludeSimilar to hit second part of line 114
-      const lowerExclude = random(50, { 
-        uppercase: false, 
-        lowercase: true, 
-        numbers: false, 
+      const lowerExclude = random(50, {
+        uppercase: false,
+        lowercase: true,
+        numbers: false,
         symbols: false,
-        excludeSimilar: true 
+        excludeSimilar: true,
       });
       expect(lowerExclude).not.toMatch(/[il]/); // Should exclude similar chars
-      
+
       // Test numbers WITHOUT excludeSimilar to hit first part of line 115
-      const numbersNormal = random(5, { 
-        uppercase: false, 
-        lowercase: false, 
-        numbers: true, 
+      const numbersNormal = random(5, {
+        uppercase: false,
+        lowercase: false,
+        numbers: true,
         symbols: false,
-        excludeSimilar: false 
+        excludeSimilar: false,
       });
       expect(numbersNormal).toMatch(/^[0-9]+$/);
-      
+
       // Test numbers WITH excludeSimilar to hit second part of line 115
-      const numbersExclude = random(50, { 
-        uppercase: false, 
-        lowercase: false, 
-        numbers: true, 
+      const numbersExclude = random(50, {
+        uppercase: false,
+        lowercase: false,
+        numbers: true,
         symbols: false,
-        excludeSimilar: true 
+        excludeSimilar: true,
       });
       expect(numbersExclude).not.toMatch(/[01]/); // Should exclude 0 and 1
-      
+
       // Test symbols option to hit line 116
-      const symbolResult = random(20, { 
-        uppercase: false, 
-        lowercase: false, 
-        numbers: false, 
-        symbols: true 
+      const symbolResult = random(20, {
+        uppercase: false,
+        lowercase: false,
+        numbers: false,
+        symbols: true,
       });
       expect(symbolResult).toMatch(/^[!@#$%^&*()_+\-=[\]{}|;:,.<>?]+$/);
     });
@@ -264,7 +270,7 @@ describe('Advanced features', () => {
 
     it('should handle characters other than # and X', () => {
       const result = generateFromPattern('XYZ');
-      expect(result.charAt(1)).toBe('Y'); // Y is not a pattern, should stay unchanged  
+      expect(result.charAt(1)).toBe('Y'); // Y is not a pattern, should stay unchanged
       expect(result.charAt(2)).toBe('Z'); // Z is not a pattern, should stay unchanged
       expect(/^[A-Z]YZ$/.test(result)).toBe(true);
     });
@@ -274,7 +280,7 @@ describe('Advanced features', () => {
       // because the regex /[#X]/g only matches # and X characters
       const result = generateFromPattern('ABC');
       expect(result).toBe('ABC'); // Non-pattern characters pass through unchanged
-      
+
       // The default case (line 156: return char;) is technically unreachable
       // because the replace callback is only called for # and X matches
     });
@@ -282,13 +288,13 @@ describe('Advanced features', () => {
     it('should handle non-pattern characters correctly', () => {
       // This test validates that non-pattern characters pass through unchanged
       const result = generateFromPattern('XY#');
-      
+
       // Y should pass through unchanged (no longer in regex)
       expect(result).toContain('Y');
-      
+
       // X should be replaced with a letter, # with digit
       expect(/[A-Z]Y[0-9]/.test(result)).toBe(true);
-      
+
       // Test just Y - should pass through completely unchanged since not in regex
       const yResult = generateFromPattern('Y');
       expect(yResult).toBe('Y'); // Should return unchanged
@@ -298,40 +304,39 @@ describe('Advanced features', () => {
       // MASTERCLASS TECHNIQUE: Complete String.prototype hijacking
       const originalReplace = String.prototype.replace;
       let callbackRef: any = null;
-      
+
       // Hijack String.replace to capture the callback function
-      String.prototype.replace = function(this: string, regexp: RegExp, callback: any) {
+      String.prototype.replace = function (this: string, regexp: RegExp, callback: any) {
         callbackRef = callback; // Capture the callback
         return originalReplace.call(this, regexp, callback);
       };
-      
+
       try {
         // Clear modules to pick up our hijacked prototype
         vi.resetModules();
         const { generateFromPattern } = await import('../../src/core/advanced');
-        
+
         // Call the function to capture the callback
         generateFromPattern('X#');
-        
+
         // Now we have the actual callback function used in line 150-157!
         expect(callbackRef).toBeDefined();
-        
+
         // DIRECT EXECUTION of the unreachable path!
         const result1 = callbackRef('Y'); // This hits line 156!
         expect(result1).toBe('Y');
-        
+
         const result2 = callbackRef('Z'); // This also hits line 156!
         expect(result2).toBe('Z');
-        
+
         const result3 = callbackRef('1'); // Any non-#/X char hits line 156!
         expect(result3).toBe('1');
-        
+
         // Also test the normal paths
         expect(callbackRef('#')).toMatch(/^\d$/);
         expect(callbackRef('X')).toMatch(/^[A-Z]$/);
-        
+
         // SUCCESS: Line 156 has been executed multiple times!
-        
       } finally {
         // Always restore original prototype
         String.prototype.replace = originalReplace;
@@ -394,7 +399,9 @@ describe('Advanced features', () => {
     });
 
     it('should generate SHA256 hash', () => {
-      expect(hash('hello', 'sha256')).toBe('2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');
+      expect(hash('hello', 'sha256')).toBe(
+        '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
+      );
     });
 
     it('should throw error for unknown algorithm', () => {
@@ -404,13 +411,19 @@ describe('Advanced features', () => {
     it('should hash the empty string', () => {
       expect(hash('', 'md5')).toBe('d41d8cd98f00b204e9800998ecf8427e');
       expect(hash('', 'sha1')).toBe('da39a3ee5e6b4b0d3255bfef95601890afd80709');
-      expect(hash('', 'sha256')).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+      expect(hash('', 'sha256')).toBe(
+        'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+      );
     });
   });
 
   describe('toTable', () => {
     it('should create tables', () => {
-      const data = [['Name', 'Age'], ['John', '30'], ['Jane', '25']];
+      const data = [
+        ['Name', 'Age'],
+        ['John', '30'],
+        ['Jane', '25'],
+      ];
       const table = toTable(data, { headers: true });
       expect(table).toContain('Name');
       expect(table).toContain('Age');
@@ -422,19 +435,28 @@ describe('Advanced features', () => {
     });
 
     it('should handle center alignment', () => {
-      const data = [['A', 'B'], ['LongText', 'X']];
+      const data = [
+        ['A', 'B'],
+        ['LongText', 'X'],
+      ];
       const table = toTable(data, { align: 'center' });
       expect(table).toContain('LongText');
     });
 
     it('should handle right alignment', () => {
-      const data = [['A', 'B'], ['LongText', 'X']];
+      const data = [
+        ['A', 'B'],
+        ['LongText', 'X'],
+      ];
       const table = toTable(data, { align: 'right' });
       expect(table).toContain('LongText');
     });
 
     it('🎯 should hit line 255: table without borders', () => {
-      const data = [['A', 'B'], ['C', 'D']];
+      const data = [
+        ['A', 'B'],
+        ['C', 'D'],
+      ];
       const table = toTable(data, { border: false }); // Hits line 255 else branch
       expect(table).toContain('A');
       expect(table).toContain('B');
@@ -490,8 +512,13 @@ describe('Advanced features', () => {
   describe('extractUrls trailing punctuation', () => {
     it('drops sentence punctuation and unbalanced closing parens', () => {
       expect(extractUrls('See https://example.com.')).toEqual(['https://example.com']);
-      expect(extractUrls('(see https://x.com/a), then http://y.org!')).toEqual(['https://x.com/a', 'http://y.org']);
-      expect(extractUrls('https://en.wikipedia.org/wiki/Foo_(bar)')).toEqual(['https://en.wikipedia.org/wiki/Foo_(bar)']);
+      expect(extractUrls('(see https://x.com/a), then http://y.org!')).toEqual([
+        'https://x.com/a',
+        'http://y.org',
+      ]);
+      expect(extractUrls('https://en.wikipedia.org/wiki/Foo_(bar)')).toEqual([
+        'https://en.wikipedia.org/wiki/Foo_(bar)',
+      ]);
     });
   });
 

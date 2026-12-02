@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { 
-  trim, 
-  trimStart, 
-  trimEnd, 
-  removeExtraSpaces, 
-  normalizeWhitespace, 
-  removeNonPrintable, 
-  stripHtml, 
-  stripAnsi, 
-  removeAccents 
+import {
+  trim,
+  trimStart,
+  trimEnd,
+  removeExtraSpaces,
+  normalizeWhitespace,
+  removeNonPrintable,
+  stripHtml,
+  stripAnsi,
+  removeAccents,
 } from '../../src/core/cleaning';
 
 describe('Cleaning functions', () => {
