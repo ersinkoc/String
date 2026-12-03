@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-03
+
 ### Fixed
 
 - `getStringWidth()` (and so `wrap`, `toTable` and `boxify`, which measure with it) counted a no-break space (U+00A0) as 0 columns and zero-width characters (zero width space, BOM, word joiner, a lone combining mark) as 1. They now count 1 and 0 columns, as in `wcwidth`; the soft hyphen stays at 1.
