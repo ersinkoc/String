@@ -92,12 +92,18 @@ const EMOJI_PRESENTATION = new RegExp(
   'u'
 );
 
+// Clusters made only of combining marks (Mn, Me) or format characters (Cf: zero width
+// space, joiners, BOM, ...) take no column, as in wcwidth. The soft hyphen takes one.
+const ZERO_WIDTH = /^(?:(?!\u00AD)[\p{Mn}\p{Me}\p{Cf}])+$/u;
+
 export function getStringWidth(str: string): number {
   let width = 0;
   const graphemes = getGraphemes(str);
 
   for (const char of graphemes) {
     const code = char.codePointAt(0) ?? 0;
+
+    if (ZERO_WIDTH.test(char)) continue;
 
     // Emoji shown in emoji presentation (🚀, 👨‍👩‍👧, 🇹🇷, ❤️) occupy two terminal columns.
     if (EMOJI_PRESENTATION.test(char)) {
@@ -120,7 +126,7 @@ export function getStringWidth(str: string): number {
       width += 2;
     } else if (code >= 0x20 && code <= 0x7e) {
       width += 1;
-    } else if (code >= 0xa1) {
+    } else if (code >= 0xa0) {
       width += 1;
     }
   }

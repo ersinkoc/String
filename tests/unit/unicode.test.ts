@@ -308,6 +308,23 @@ describe('getStringWidth wide ranges', () => {
   });
 });
 
+describe('getStringWidth zero-width and no-break characters', () => {
+  it('counts a no-break space as one column', () => {
+    expect(getStringWidth('a\u00a0b')).toBe(3);
+  });
+
+  it('counts zero width space, BOM, word joiner and lone combining marks as zero columns', () => {
+    expect(getStringWidth('a\u200bb')).toBe(2);
+    expect(getStringWidth('\ufeffab')).toBe(2);
+    expect(getStringWidth('a\u2060b')).toBe(2);
+    expect(getStringWidth('\u0301')).toBe(0);
+  });
+
+  it('keeps the soft hyphen at one column', () => {
+    expect(getStringWidth('\u00ad')).toBe(1);
+  });
+});
+
 describe('without Intl.Segmenter', () => {
   const intl = Intl as unknown as { Segmenter?: unknown };
   const RealSegmenter = intl.Segmenter;

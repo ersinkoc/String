@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `getStringWidth()` (and so `wrap`, `toTable` and `boxify`, which measure with it) counted a no-break space (U+00A0) as 0 columns and zero-width characters (zero width space, BOM, word joiner, a lone combining mark) as 1. They now count 1 and 0 columns, as in `wcwidth`; the soft hyphen stays at 1.
 - `isAlpha(str, locale)` and `isAlphanumeric(str, locale)` threw `TypeError: regex.test is not a function` when `locale` was the name of an `Object.prototype` member (`toString`, `constructor`, ...). Such names are now unknown locales and use the default (English) check, like any other unknown locale.
 
 ## [1.3.1] - 2026-12-02
