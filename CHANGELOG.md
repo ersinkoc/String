@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `isAlpha(str, locale)` and `isAlphanumeric(str, locale)` threw `TypeError: regex.test is not a function` when `locale` was the name of an `Object.prototype` member (`toString`, `constructor`, ...). Such names are now unknown locales and use the default (English) check, like any other unknown locale.
+
 ## [1.3.1] - 2026-12-02
 
 ### Documentation

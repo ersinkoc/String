@@ -147,7 +147,10 @@ export function isAlpha(str: string, locale?: string): boolean {
       pt: /^[a-zA-ZáàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]+$/,
     };
 
-    const regex = localeRegexes[locale];
+    // Own keys only: a locale such as `toString` must not resolve through Object.prototype
+    const regex = Object.prototype.hasOwnProperty.call(localeRegexes, locale)
+      ? localeRegexes[locale]
+      : undefined;
     if (regex) {
       return regex.test(str);
     }
@@ -170,7 +173,10 @@ export function isAlphanumeric(str: string, locale?: string): boolean {
       pt: /^[a-zA-Z0-9áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]+$/,
     };
 
-    const regex = localeRegexes[locale];
+    // Own keys only: a locale such as `toString` must not resolve through Object.prototype
+    const regex = Object.prototype.hasOwnProperty.call(localeRegexes, locale)
+      ? localeRegexes[locale]
+      : undefined;
     if (regex) {
       return regex.test(str);
     }

@@ -216,6 +216,14 @@ describe('Validation functions', () => {
       expect(isAlphanumeric('coração123', 'pt')).toBe(true);
       expect(isAlphanumeric('abc123', 'en')).toBe(true);
     });
+
+    it('treats Object.prototype member names as unknown locales', () => {
+      for (const locale of ['toString', 'constructor', 'hasOwnProperty']) {
+        expect(isAlpha('abc', locale)).toBe(true);
+        expect(isAlphanumeric('abc123', locale)).toBe(true);
+        expect(isAlphanumeric('café', locale)).toBe(false);
+      }
+    });
   });
 
   describe('isEmpty', () => {
